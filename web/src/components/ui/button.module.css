@@ -1,0 +1,201 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--line-2, rgba(60, 50, 36, 0.18));
+  border-radius: var(--r-pill, 999px);
+  background: var(--paper, #fffdf9);
+  color: var(--ink-1, #1c1a17);
+  font-family: var(
+    --font-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Segoe UI Variable Text',
+    'Segoe UI',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    'Noto Sans SC',
+    sans-serif
+  );
+  font-size: var(--fs-body, 14px);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(62, 50, 34, 0.05),
+    0 6px 16px -10px rgba(62, 50, 34, 0.14);
+  transition:
+    background-color var(--dur-fast, 150ms) ease,
+    border-color var(--dur-fast, 150ms) ease,
+    color var(--dur-fast, 150ms) ease,
+    transform var(--dur-base, 220ms) var(--ease-spring, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow var(--dur-base, 220ms) ease;
+}
+
+.button:hover:not(:disabled, .disabled, .loading) {
+  background: var(--cream-1, #f9f4ea);
+  border-color: var(--line-3, rgba(60, 50, 36, 0.3));
+}
+
+.button:active:not(:disabled, .disabled, .loading) {
+  transform: scale(0.975);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--signal, #1f8a83);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--pill-ink, #1b1a18);
+  border-color: var(--pill-ink, #1b1a18);
+  color: var(--ink-inverse, #fbf8f2);
+  box-shadow:
+    0 1px 2px rgba(27, 26, 24, 0.2),
+    0 10px 22px -12px rgba(27, 26, 24, 0.5);
+}
+
+.primary:hover:not(:disabled, .disabled, .loading) {
+  background: #2f2c28;
+  border-color: #2f2c28;
+  color: var(--ink-inverse, #fbf8f2);
+}
+
+.danger {
+  background: var(--paper, #fffdf9);
+  border-color: rgba(178, 56, 42, 0.42);
+  color: var(--danger, #b2382a);
+  box-shadow: none;
+}
+
+.danger:hover:not(:disabled, .disabled, .loading) {
+  background: var(--danger-soft, #fbebe8);
+  border-color: var(--danger, #b2382a);
+  color: var(--danger, #b2382a);
+}
+
+.primary.danger {
+  background: var(--danger, #b2382a);
+  border-color: var(--danger, #b2382a);
+  color: var(--ink-inverse, #fbf8f2);
+}
+
+.primary.danger:hover:not(:disabled, .disabled, .loading) {
+  background: #9a2f23;
+  border-color: #9a2f23;
+  color: var(--ink-inverse, #fbf8f2);
+}
+
+.active {
+  background: var(--cream-2, #f4ecdf);
+  border-color: var(--signal, #1f8a83);
+  color: var(--ink-1, #1c1a17);
+  font-weight: 600;
+}
+
+.active:hover:not(:disabled, .disabled, .loading) {
+  background: var(--cream-3, #eae0cc);
+  border-color: var(--signal, #1f8a83);
+}
+
+.ghost {
+  background: var(--surface-veil, rgba(255, 254, 250, 0.82));
+  border-color: var(--line-2, rgba(60, 50, 36, 0.18));
+}
+
+.ghost:hover:not(:disabled, .disabled, .loading) {
+  background: var(--surface, #ffffff);
+  border-color: var(--line-3, rgba(60, 50, 36, 0.3));
+}
+
+.inline {
+  height: auto;
+  padding: 3px 6px;
+  border-color: transparent;
+  border-radius: var(--r-sm, 8px);
+  background: transparent;
+  color: var(--ink-2, #3b3733);
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-3, rgba(60, 50, 36, 0.3));
+}
+
+.inline:hover:not(:disabled, .disabled, .loading) {
+  background: var(--cream-1, #f9f4ea);
+  border-color: transparent;
+  color: var(--ink-1, #1c1a17);
+  text-decoration-color: var(--ink-1, #1c1a17);
+}
+
+.sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: var(--fs-small, 13px);
+}
+
+.lg {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+
+.block {
+  width: 100%;
+}
+
+.button:disabled,
+.disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.button:not(.primary):not(.danger):not(.inline):disabled,
+.button:not(.primary):not(.danger):not(.inline).disabled {
+  background: var(--canvas-sunken, #f3f0ea);
+  border-color: var(--line-1, rgba(60, 50, 36, 0.1));
+  color: var(--ink-5, #8f887d);
+}
+
+.loading {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  opacity: 0.75;
+  animation: button-spin 0.7s linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}

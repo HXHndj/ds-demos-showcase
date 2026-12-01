@@ -1,3 +1,5 @@
+import styles from './skeleton.module.css';
+
 export interface SkeletonProps {
   /** 要画几行占位条。默认 3。 */
   lines?: number;
@@ -11,13 +13,11 @@ export interface SkeletonProps {
  */
 export function Skeleton({ lines = 3, lineHeight = 'h-4' }: SkeletonProps) {
   return (
-    <div aria-hidden className="flex flex-col gap-3 py-4">
+    <div aria-hidden className={styles.root}>
       {Array.from({ length: lines }, (_, i) => (
         <div
           key={i}
-          className={`animate-pulse rounded bg-gray-200 ${lineHeight} dark:bg-gray-700 ${
-            i === lines - 1 ? 'w-3/5' : 'w-full'
-          }`}
+          className={`${styles.line} ${lineHeight} ${i === lines - 1 ? 'w-3/5' : 'w-full'}`}
         />
       ))}
     </div>
