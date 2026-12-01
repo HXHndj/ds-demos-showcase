@@ -244,10 +244,10 @@ export function DemoDetailPage() {
             <img
               src={data.demo.coverUrl}
               alt=""
-              className="mt-4 w-full rounded-xl border border-gray-200 object-cover"
+              className="mt-4 w-full rounded-xl border border-[var(--line-2)] object-cover"
             />
           ) : (
-            <div className="mt-4 flex h-48 items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400">
+            <div className="mt-4 flex h-48 items-center justify-center rounded-xl border border-dashed border-[var(--line-2)] bg-[var(--cream-1)] text-sm text-[var(--ink-4)]">
               这个作品没有封面
             </div>
           )}
@@ -312,7 +312,7 @@ export function DemoDetailPage() {
             {data.demo.canEdit ? (
               <Link
                 to={`/demos/${encodeURIComponent(slug)}/edit`}
-                className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                className="inline-flex items-center rounded-full border border-[var(--line-2)] bg-[var(--paper)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-1)] no-underline hover:border-[var(--line-3)] hover:bg-[var(--cream-1)]"
               >
                 编辑作品
               </Link>
@@ -338,7 +338,7 @@ export function DemoDetailPage() {
                   to={`/preview/${encodeURIComponent(slug)}/`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                  className="inline-flex rounded-full border border-[var(--line-2)] bg-[var(--paper)] px-4 py-2 text-sm font-medium text-[var(--ink-1)] no-underline hover:border-[var(--line-3)] hover:bg-[var(--cream-1)]"
                 >
                   打开作品
                 </Link>
@@ -412,7 +412,7 @@ export function DemoDownload({ slug }: { slug: string }) {
       <a
         href={`/download/${encodeURIComponent(slug)}`}
         download
-        className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+        className="inline-flex items-center rounded-full border border-[var(--line-2)] bg-[var(--paper)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-1)] no-underline hover:border-[var(--line-3)] hover:bg-[var(--cream-1)]"
       >
         下载作品
       </a>

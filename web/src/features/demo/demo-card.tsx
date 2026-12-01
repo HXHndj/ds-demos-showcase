@@ -32,8 +32,9 @@ export function DemoCard({ demo }: { demo: DemoCardData }) {
             {demo.coverUrl ? (
               <img src={demo.coverUrl} alt="" decoding="async" />
             ) : (
-              <div className="pp-folder-card__placeholder" aria-hidden="true">
+              <div className="pp-folder-card__placeholder">
                 <svg
+                  aria-hidden="true"
                   width="24"
                   height="24"
                   viewBox="0 0 24 24"

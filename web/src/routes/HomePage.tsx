@@ -9,7 +9,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 // 首页只做一件事：把「这站是什么」和「现在能去哪」说清楚。
 // 入口按登录态分叉——未登录给登录，已登录给投稿；两者都给的首页会把人劝走。
 const actionLink =
-  'inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm hover:border-gray-400';
+  'inline-flex items-center rounded-full border border-[var(--line-2)] bg-[var(--paper)] px-4 py-2 text-sm font-medium text-[var(--ink-1)] no-underline transition-colors hover:border-[var(--line-3)] hover:bg-[var(--cream-1)]';
 
 export function HomePage() {
   const { me } = useAuth();

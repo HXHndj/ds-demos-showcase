@@ -123,22 +123,24 @@ export function AppShell() {
 
               <span className="pp-pill-sep hidden lg:block" aria-hidden="true" />
 
-              <NavList
-                ariaLabel="主导航"
-                items={primary}
-                onNavigate={() => setMobileOpen(false)}
-                className="pp-nav-pill hidden min-w-0 lg:flex"
-              />
+              <div className="hidden min-w-0 lg:flex">
+                <NavList
+                  ariaLabel="主导航"
+                  items={primary}
+                  onNavigate={() => setMobileOpen(false)}
+                  className="pp-nav-pill min-w-0"
+                />
+              </div>
             </div>
           </div>
 
           <div className="pp-topbar__group">
             <form
-              className="pp-pill hidden min-w-0 lg:inline-flex"
+              className="pp-pill pp-search-pill hidden min-w-0 lg:inline-flex"
               onSubmit={submitSearch}
               role="search"
             >
-              <div className="flex w-52 items-center gap-1.5 pl-1">
+              <div className="flex w-56 items-center gap-1.5">
                 <Input
                   fullWidth
                   type="search"

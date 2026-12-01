@@ -42,6 +42,16 @@
     background: var(--page-bg);
   }
 
+  a {
+    color: inherit;
+    text-decoration-color: rgba(60, 50, 36, 0.28);
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
   ::selection {
     background: rgba(31, 138, 131, 0.2);
   }
