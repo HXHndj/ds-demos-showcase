@@ -11,7 +11,8 @@ function renderMenu(onSelect = vi.fn()) {
         label="Alice"
         items={[
           { id: 'a', label: '资料', onSelect: () => onSelect('资料') },
-          { id: 'b', label: '登出', danger: true, onSelect: () => onSelect('登出') },
+          { id: 'b', label: '偏好', onSelect: () => onSelect('偏好') },
+          { id: 'c', label: '登出', danger: true, onSelect: () => onSelect('登出') },
         ]}
       />
     </MemoryRouter>,
@@ -36,5 +37,32 @@ describe('Menu', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(trigger).toHaveFocus();
+  });
+
+  test('支持上下箭头与 Home/End 键盘导航', () => {
+    renderMenu();
+    const trigger = screen.getByRole('button', { name: 'Alice' });
+    fireEvent.click(trigger);
+
+    const first = screen.getByRole('menuitem', { name: '资料' });
+    const second = screen.getByRole('menuitem', { name: '偏好' });
+    const last = screen.getByRole('menuitem', { name: '登出' });
+    expect(first).toHaveFocus();
+
+    const menu = screen.getByRole('menu', { name: '测试菜单' });
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(second).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'End' });
+    expect(last).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(first).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(last).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: 'Home' });
+    expect(first).toHaveFocus();
   });
 });
