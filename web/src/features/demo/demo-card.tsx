@@ -4,31 +4,81 @@ import type { DemoSummary } from '@/api';
 export type DemoCardData = Pick<
   DemoSummary,
   'slug' | 'title' | 'coverUrl' | 'createdAt' | 'matchedIn'
->;
+> &
+  Partial<Pick<DemoSummary, 'classifications'>>;
 
-/** 作品卡：作品库、搜索、探索共用一套结构与留白。 */
+/** 磨砂 PP 档案夹作品卡：作品库、首页、探索与搜索共用。 */
 export function DemoCard({ demo }: { demo: DemoCardData }) {
+  const displayTitle = demo.title ?? '（无标题）';
+  const classifications = demo.classifications ?? [];
+  const primaryTag = classifications[0]?.label ?? '作品';
+  const secondaryTags = classifications.slice(1, 3).map((item) => item.label);
+  const dateText = new Date(demo.createdAt).toLocaleDateString('zh-CN');
+  const metaText = [dateText, ...secondaryTags].join(' · ');
+
   return (
-    <Link
-      to={'/demos/' + demo.slug}
-      className="flex h-full flex-col rounded-xl border border-gray-200 bg-white p-4 text-inherit no-underline hover:border-gray-300"
-    >
-      <div className="mb-3 flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-xs text-gray-400">
-        {demo.coverUrl ? (
-          <img src={demo.coverUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          '无封面'
-        )}
+    <Link to={'/demos/' + demo.slug} className="pp-folder-card">
+      <div className="pp-folder-card__body">
+        <span className="pp-folder-card__tab" title={primaryTag}>
+          {primaryTag}
+        </span>
+
+        {demo.matchedIn === 'description' ? (
+          <span className="pp-folder-card__top-meta">简介命中</span>
+        ) : null}
+
+        <div className="pp-folder-card__back">
+          <div className="pp-folder-card__art">
+            {demo.coverUrl ? (
+              <img src={demo.coverUrl} alt="" decoding="async" />
+            ) : (
+              <div className="pp-folder-card__placeholder" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z" />
+                  <path d="M14 3.5V8.5h5" />
+                  <path d="M9 13h6" />
+                </svg>
+                <span className="pp-folder-card__placeholder-code">暂无封面</span>
+              </div>
+            )}
+          </div>
+
+          <div className="pp-folder-card__pocket">
+            <h2 className="pp-folder-card__title" title={displayTitle}>
+              {displayTitle}
+            </h2>
+            <p className="pp-folder-card__meta" title={metaText}>
+              {metaText}
+            </p>
+          </div>
+        </div>
+
+        <span className="pp-folder-card__callout" aria-hidden="true">
+          <span>查看作品</span>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M7 17L17 7" />
+            <path d="M9 7h8v8" />
+          </svg>
+        </span>
       </div>
-      <h2 className="line-clamp-2 min-h-12 text-base font-medium text-gray-900">
-        {demo.title ?? '（无标题）'}
-      </h2>
-      {demo.matchedIn === 'description' ? (
-        <p className="mt-1 text-xs text-amber-700">简介命中</p>
-      ) : null}
-      <p className="mt-auto pt-3 text-xs text-gray-500">
-        {new Date(demo.createdAt).toLocaleDateString('zh-CN')}
-      </p>
     </Link>
   );
 }
