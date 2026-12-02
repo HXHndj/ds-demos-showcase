@@ -6,8 +6,9 @@
 /* ---------- 总览矩阵：只管颜色与字体；sticky、列宽、滚动仍由工具类负责 ---------- */
 
 /* 能力组行（th[colSpan]）：居中是原型 .group-head 的口径
-   （style-showcase/styles/04-feedback.css:91-94）；下边线由共享 .table thead th 提供 */
-.matrixGroup {
+   （style-showcase/styles/04-feedback.css:91-94）；下边线由共享 .table thead th 提供。
+   选择器抬到 (0,2,1) 以胜过 models-benchmarks.module.css 里的 .table thead th (0,1,2)。 */
+th[colspan].matrixGroup {
   font-size: var(--fs-small);
   font-weight: 500;
   color: var(--ink-2);

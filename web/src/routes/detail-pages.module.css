@@ -50,6 +50,10 @@
   padding-top: 27px;
 }
 
+.sheetTabbed:first-child {
+  margin-top: 0;
+}
+
 .sheetEar {
   position: absolute;
   left: 0;
@@ -58,15 +62,17 @@
   display: inline-flex;
   align-items: center;
   height: 28px;
+  margin: 0;
   padding: 0 13px;
   border: 1px solid var(--pp-line);
-  border-bottom: none;
+  border-bottom: 0;
   border-radius: 11px 11px 0 0;
   background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
   box-shadow: inset 1px 1px 0 var(--pp-edge);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   color: var(--ink-3);
   white-space: nowrap;
@@ -140,25 +146,21 @@
 .bannerInfo {
   background: var(--info-soft);
   border-color: color-mix(in oklab, var(--info) 28%, transparent);
-  color: var(--info);
 }
 
 .bannerWarn {
   background: var(--warn-soft);
   border-color: color-mix(in oklab, var(--warn) 28%, transparent);
-  color: var(--warn);
 }
 
 .bannerDanger {
   background: var(--danger-soft);
   border-color: color-mix(in oklab, var(--danger) 28%, transparent);
-  color: var(--danger);
 }
 
 .bannerSuccess {
   background: var(--success-soft);
   border-color: color-mix(in oklab, var(--success) 28%, transparent);
-  color: var(--success);
 }
 
 .fieldError {
