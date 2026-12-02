@@ -7,6 +7,7 @@ import { ClassificationPicker } from '@/components/classification-picker';
 import { ModelPicker } from '@/components/model-picker';
 import { listDemoTypes, submitDemo, type DemoType, type Error as ApiError } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
+import shared from './detail-pages.module.css';
 
 const MAX_PACKAGE_BYTES = 200 * 1024 * 1024;
 
@@ -16,8 +17,6 @@ const FALLBACK_TYPES: DemoType[] = [
   { code: 'zip', name: '压缩包作品', formats: ['zip:html'] },
 ];
 
-// 格式串 → 给作者看的说法 + 浏览器 accept 里的扩展名。
-// 这张表只在「怎么显示」这一侧用：能不能投由服务端判，这里只管别让作者白等一次上传。
 const FORMAT_INFO: Record<string, { text: string; accept: string[] }> = {
   'single:html': { text: 'HTML', accept: ['.html', '.htm'] },
   'single:svg': { text: 'SVG', accept: ['.svg'] },
@@ -34,18 +33,11 @@ function formatsText(formats: string[]): string {
   return formats.map((f) => FORMAT_INFO[f]?.text ?? f).join(' / ');
 }
 
-/** 把类型的格式清单拼成浏览器 accept；空清单返回空串（不限制）。 */
 function acceptFor(formats: string[]): string {
   const exts = formats.flatMap((f) => FORMAT_INFO[f]?.accept ?? []);
   return [...new Set(exts)].join(',');
 }
 
-/**
- * 本地挡一道「扩展名不在这个类型里」。
- *
- * 服务端会拦（这是权威判据），但让作者等完一次上传再看到 400 是没必要的。
- * 这里只比扩展名，判据与服务端同一份清单，措辞不同。
- */
 function extensionProblem(fileName: string, formats: string[]): string | null {
   const exts = formats.flatMap((f) => FORMAT_INFO[f]?.accept ?? []);
   if (exts.length === 0) return null;
@@ -69,8 +61,6 @@ export function SubmitPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [demoType, setDemoType] = useState('web');
-  // 类型与它收的形态是主数据（`demo_types` + `demo_type_formats`），页面不再写死。
-  // 读不到时退回两种最常用的，而不是把投稿页变成错误页。
   const typesQuery = useQuery({
     queryKey: ['demo-types'],
     queryFn: fetchDemoTypes,
@@ -82,8 +72,6 @@ export function SubmitPage() {
   const closedTypes = types.filter((t) => t.formats.length === 0);
   const current = usableTypes.find((t) => t.code === demoType) ?? usableTypes[0];
   const currentFormats = current?.formats ?? [];
-  // 只收 url 的类型（外链）：不传文件，只填地址。判据用清单而不是类型码——
-  // 将来多一个「只收链接」的类型时这里不用改。
   const urlOnly = currentFormats.length === 1 && currentFormats[0] === 'url';
   const [modelSlugs, setModelSlugs] = useState<string[]>([]);
   const [classificationSlugs, setClassificationSlugs] = useState<string[]>([]);
@@ -94,9 +82,6 @@ export function SubmitPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ slug: string } | null>(null);
 
-  // 会话还在读时不判，避免刷新瞬间把已登录的人弹去登录页。
-  // 已经交完稿的回执不受会话影响：会话过期时只是少一个「我的作品」入口，
-  // 不能让作者连回执都看不到（#459 的验收）。
   if (!done && !isLoading && !me) {
     return <Navigate to="/login?return_to=/submit" replace />;
   }
@@ -132,24 +117,15 @@ export function SubmitPage() {
         title,
         description: description === '' ? undefined : description,
         demoType,
-        // 不传空数组：契约里 modelSlugs 可省略，空数组和不传在服务端是同一个语义
-        // （整体替换），但省略能让请求体少一个字段、日志少一行噪音。
         ...(modelSlugs.length > 0 ? { modelSlugs: modelSlugs } : {}),
-        // 分类同理：空数组与不传在服务端都是「没打分类」，省略少一个字段。
         ...(classificationSlugs.length > 0 ? { classificationSlugs: classificationSlugs } : {}),
-        // 外链作品交地址，普通作品交文件：两者互斥，服务端两个都拒。
         ...(urlOnly ? { externalUrl: externalUrl.trim() } : { package: file as File }),
       });
-      // 201 = 新建；200 = 重放（同一个 Idempotency-Key 已经建过）。
-      // 浏览器这一侧目前不发这个头，但重放一旦能发生，它就该被当成成功——
-      // 否则用户会看到一条空的报错（后端对 200 的 body 是完整回执）。
       if (response.status === 201 || response.status === 200) {
         setDone({ slug: response.data.slug });
         return;
       }
       const body = response.data as ApiError;
-      // 413/415/422 是「这个包不行」，都直接展示后端的中文说明：
-      // 这几条消息是写给用户看的，不是内部错误串。
       setError(body.message);
     } catch {
       setError('上传失败，请检查网络后重试');
@@ -164,154 +140,186 @@ export function SubmitPage() {
 
   return (
     <Page title="投稿" description="提交后进入待审核队列，审核通过并能发布时才会出现在作品库。">
-      <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit}>
-        <label className="flex flex-col gap-1 text-sm">
-          标题
-          <Input
-            fullWidth
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={200}
-            required
-          />
-        </label>
+      <section className={'mt-6 ' + shared.sheetTabbed}>
+        <h2 className={shared.sheetEar}>投稿内容</h2>
+        <form className={'flex flex-col gap-5 ' + shared.formSheet} onSubmit={onSubmit}>
+          <div className={'flex flex-col gap-4 ' + shared.formSection}>
+            <label className={'flex flex-col gap-1.5 ' + shared.fieldLabel}>
+              标题
+              <Input
+                fullWidth
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={200}
+                required
+              />
+            </label>
 
-        <label className="flex flex-col gap-1 text-sm">
-          简介（可留空）
-          <Textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={5000}
-            rows={4}
-          />
-        </label>
+            <label className={'flex flex-col gap-1.5 ' + shared.fieldLabel}>
+              简介（可留空）
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={5000}
+                rows={4}
+              />
+            </label>
 
-        <label className="flex flex-col gap-1 text-sm">
-          作品类型
-          <Select
-            value={current?.code ?? demoType}
-            options={usableTypes.map((t) => ({
-              value: t.code,
-              label: `${t.name}（收 ${formatsText(t.formats)}）`,
-            }))}
-            onChange={(code) => {
-              setDemoType(code);
-              setFile(null);
-              setExternalUrl('');
-              setFileError(undefined);
-            }}
-            ariaLabel="作品类型"
-            disabled={busy}
-          />
-        </label>
+            <label className={'flex flex-col gap-1.5 ' + shared.fieldLabel}>
+              作品类型
+              <Select
+                value={current?.code ?? demoType}
+                options={usableTypes.map((t) => ({
+                  value: t.code,
+                  label: `${t.name}（收 ${formatsText(t.formats)}）`,
+                }))}
+                onChange={(code) => {
+                  setDemoType(code);
+                  setFile(null);
+                  setExternalUrl('');
+                  setFileError(undefined);
+                }}
+                ariaLabel="作品类型"
+                disabled={busy}
+              />
+            </label>
 
-        {current && (
-          <p className="m-0 text-xs text-gray-500">
-            这一类收 {formatsText(current.formats)}
-            {current.code === 'image' || current.code === 'model'
-              ? '；不收压缩包，一张图或一个模型就是一个作品'
-              : ''}
-          </p>
-        )}
-        {closedTypes.length > 0 && (
-          <p className="m-0 text-xs text-gray-400">
-            暂未开放投稿：
-            {closedTypes.map((t) => t.name).join('、')}
-          </p>
-        )}
-        {typesQuery.isError && (
-          <p className="m-0 text-xs text-amber-600">类型目录暂时读不到，先按常用的两种显示。</p>
-        )}
+            {current && (
+              <p className={'m-0 ' + shared.fieldHint}>
+                这一类收 {formatsText(current.formats)}
+                {current.code === 'image' || current.code === 'model'
+                  ? '；不收压缩包，一张图或一个模型就是一个作品'
+                  : ''}
+              </p>
+            )}
+            {closedTypes.length > 0 && (
+              <p className={'m-0 ' + shared.fieldHint}>
+                暂未开放投稿：
+                {closedTypes.map((t) => t.name).join('、')}
+              </p>
+            )}
+            {typesQuery.isError && (
+              <p className={'m-0 ' + shared.banner + ' ' + shared.bannerWarn}>
+                类型目录暂时读不到，先按常用的两种显示。
+              </p>
+            )}
+          </div>
 
-        <ClassificationPicker
-          value={classificationSlugs}
-          onChange={setClassificationSlugs}
-          disabled={busy}
-        />
-
-        <ModelPicker value={modelSlugs} onChange={setModelSlugs} disabled={busy} />
-
-        {urlOnly ? (
-          <label className="flex flex-col gap-1 text-sm">
-            作品地址（http:// 或 https://）
-            <Input
-              fullWidth
-              type="url"
-              value={externalUrl}
-              onChange={(e) => setExternalUrl(e.target.value)}
-              placeholder="https://example.com/your-demo"
+          <div className={'flex flex-col gap-4 ' + shared.formSection}>
+            <ClassificationPicker
+              value={classificationSlugs}
+              onChange={setClassificationSlugs}
               disabled={busy}
             />
-            {fileError && (
-              <span className="text-xs text-red-600" role="alert">
-                {fileError}
-              </span>
+
+            <ModelPicker value={modelSlugs} onChange={setModelSlugs} disabled={busy} />
+          </div>
+
+          <div className={'flex flex-col gap-2 ' + shared.formSection}>
+            {urlOnly ? (
+              <>
+                <label className={'flex flex-col gap-1.5 ' + shared.fieldLabel}>
+                  作品地址（http:// 或 https://）
+                  <Input
+                    fullWidth
+                    type="url"
+                    value={externalUrl}
+                    onChange={(e) => setExternalUrl(e.target.value)}
+                    placeholder="https://example.com/your-demo"
+                    disabled={busy}
+                  />
+                </label>
+                {fileError && (
+                  <p className={'m-0 ' + shared.fieldError} role="alert">
+                    {fileError}
+                  </p>
+                )}
+              </>
+            ) : (
+              <FileInput
+                label={`选择作品文件（收 ${formatsText(currentFormats)}）`}
+                accept={acceptFor(currentFormats)}
+                file={file}
+                onFileChange={setFile}
+                maxBytes={MAX_PACKAGE_BYTES}
+                onReject={setFileError}
+                error={fileError}
+                disabled={busy}
+              />
             )}
-          </label>
-        ) : (
-          <FileInput
-            label={`选择作品文件（收 ${formatsText(currentFormats)}）`}
-            accept={acceptFor(currentFormats)}
-            file={file}
-            onFileChange={setFile}
-            maxBytes={MAX_PACKAGE_BYTES}
-            onReject={setFileError}
-            error={fileError}
-            disabled={busy}
-          />
-        )}
+          </div>
 
-        {error && (
-          <p className="m-0 text-sm text-red-600" role="alert">
-            {error}
-          </p>
-        )}
+          <div className={'flex flex-col gap-3 ' + shared.formActions}>
+            {error && (
+              <p className={'m-0 ' + shared.fieldError} role="alert">
+                {error}
+              </p>
+            )}
 
-        <Button type="submit" primary disabled={busy}>
-          {busy ? '提交中…（大文件需要一点时间）' : '提交投稿'}
-        </Button>
-      </form>
+            <div>
+              <Button type="submit" primary disabled={busy}>
+                {busy ? '提交中…（大文件需要一点时间）' : '提交投稿'}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </section>
     </Page>
   );
 }
 
-/**
- * 投稿回执。
- *
- * # 为什么单独抽出来
- *
- * 回执要在「会话刚过期」时仍然可用：三个出口里只有「我的作品」依赖会话，
- * 少了它预览与作品库照样能点。抽成组件才测得了这两个状态（#459）。
- *
- * # 为什么主入口是预览
- *
- * 作者这时最想看的是刚上传的内容本身。详情页对作者也开放（#462），但它给的是
- * 元信息与动态，不是作品的渲染结果——预览才是这个阶段的查看入口。
- */
+/** 投稿回执。 */
 export function SubmitReceipt({ slug, signedIn }: { slug: string; signedIn: boolean }) {
   return (
     <Page
       title="投稿已提交"
       description="作品处于待审核状态，审核通过并发布前，只有你自己能看到这件作品。"
     >
-      <p className="mt-4 flex flex-wrap gap-3">
-        <Link
-          to={`/preview/${encodeURIComponent(slug)}/`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-blue-600"
+      <div className={'mt-6 ' + shared.receipt}>
+        <svg
+          width="88"
+          height="68"
+          viewBox="0 0 88 68"
+          fill="none"
+          aria-hidden="true"
+          className="mx-auto mb-4"
         >
-          预览这条作品
-        </Link>
-        {signedIn ? (
-          <Link to="/me/demos" className="text-blue-600">
-            我的作品
+          <path
+            d="M8 14C8 10.6863 10.6863 8 14 8H33C35.2091 8 37.245 9.18868 38.3324 11.1112L41 16H74C77.3137 16 80 18.6863 80 22V54C80 57.3137 77.3137 60 74 60H14C10.6863 60 8 57.3137 8 54V14Z"
+            fill="var(--cream-1)"
+            stroke="var(--pp-line)"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="14"
+            y="24"
+            width="60"
+            height="30"
+            rx="6"
+            fill="var(--cream-2)"
+            stroke="var(--pp-line)"
+            strokeWidth="1.2"
+          />
+        </svg>
+        <p className="m-0 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to={`/preview/${encodeURIComponent(slug)}/`}
+            target="_blank"
+            rel="noreferrer"
+            className={shared.pillLinkPrimary}
+          >
+            预览这条作品
           </Link>
-        ) : null}
-        <Link to="/demos" className="text-blue-600">
-          去作品库
-        </Link>
-      </p>
+          {signedIn ? (
+            <Link to="/me/demos" className={shared.pillLink}>
+              我的作品
+            </Link>
+          ) : null}
+          <Link to="/demos" className={shared.pillLink}>
+            去作品库
+          </Link>
+        </p>
+      </div>
     </Page>
   );
 }
