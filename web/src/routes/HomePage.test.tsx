@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { listDemos } from '@/api';
+import { listClassifications, listDemos } from '@/api';
 import { HomePage } from './HomePage';
 
-vi.mock('@/api', () => ({ listDemos: vi.fn() }));
+vi.mock('@/api', () => ({ listDemos: vi.fn(), listClassifications: vi.fn() }));
 
 const auth = vi.hoisted(() => ({
   me: null as null | { sub: string; username: string; displayName: string },
@@ -36,6 +36,11 @@ beforeEach(() => {
   vi.mocked(listDemos).mockResolvedValue({
     status: 200,
     data: { items: [], page: 1, pageSize: 3, total: 0 },
+  } as never);
+  // 默认给一份空目录：绝大多数用例关心的是入口与最新上架，不是索引。
+  vi.mocked(listClassifications).mockResolvedValue({
+    status: 200,
+    data: { dimensions: [], items: [] },
   } as never);
 });
 
@@ -91,5 +96,36 @@ describe('HomePage', () => {
     const { container } = renderHome();
 
     expect(container.textContent).not.toContain('只读');
+  });
+
+  test('分类索引把有作品的取值渲染成带编码 slug 的链接', async () => {
+    auth.me = null;
+    vi.mocked(listClassifications).mockResolvedValue({
+      status: 200,
+      data: {
+        dimensions: [{ dimension: 'genre', label: '形态', mode: 'fixed' }],
+        items: [
+          { dimension: 'genre', slug: 'game', label: '游戏', demoCount: 13 },
+          { dimension: 'genre', slug: '3D建模', label: '3D建模', demoCount: 5 },
+          { dimension: 'genre', slug: 'empty', label: '没有作品的取值', demoCount: 0 },
+        ],
+      },
+    } as never);
+    renderHome();
+
+    const link = await screen.findByRole('link', { name: /3D建模/ });
+    // 中文 slug 必须编码后再进 URL（「3D建模」不是合法的裸 URL 片段）。
+    expect(link).toHaveAttribute('href', '/demos?genre=' + encodeURIComponent('3D建模'));
+    // demoCount 为 0 的取值不进索引。
+    expect(screen.queryByText('没有作品的取值')).toBeNull();
+  });
+
+  test('分类目录读失败时索引整块不渲染', async () => {
+    auth.me = null;
+    vi.mocked(listClassifications).mockRejectedValue(new Error('目录加载失败'));
+    renderHome();
+
+    // 加载中的骨架附页也带着「分类索引」题签；失败后连题签一起消失。
+    await waitFor(() => expect(screen.queryByText('分类索引')).toBeNull());
   });
 });

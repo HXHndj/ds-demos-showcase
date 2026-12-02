@@ -14,6 +14,7 @@ import {
 import { Page } from '@/components/layout/page';
 import { DemoCard } from '@/features/demo/demo-card';
 import { RecommendationStrip } from '@/features/demo/recommendation-strip';
+import shared from './public-pages.module.css';
 import {
   listClassifications,
   listDemos,
@@ -225,113 +226,145 @@ export function DemosPage() {
     setSearchParams(params);
   };
 
+  // 已选条件的 chip 标签：分类维度查目录项的 label，模型维度查模型名；缺项回落 slug。
+  const activeChips = FACETS.flatMap((facet) =>
+    facets[facet].map((slug) => ({
+      facet,
+      slug,
+      label:
+        facet === 'model'
+          ? (models.data?.find((m) => m.slug === slug)?.name ?? slug)
+          : (catalog.data?.items.find((c) => c.dimension === facet && c.slug === slug)?.label ??
+            slug),
+    })),
+  );
+
   return (
     <Page title="作品库" description={(q ? `搜索「${q}」，` : '') + SORT_NOTES[sort]}>
-      <div className="mt-6">
-        {/* 排序：三种口径（SCH-006）。放 URL 里，刷新/后退都保持同一个视角。 */}
-        <div className="flex max-w-xs flex-col gap-1 text-sm">
-          <label htmlFor="demos-sort">排序</label>
-          <Select
-            id="demos-sort"
-            value={sort}
-            options={SORT_OPTIONS}
-            onChange={(next) => changeSort(next as SortMode)}
-          />
-        </div>
+      <div className="mt-6 flex flex-col gap-4">
+        <div className={shared.panel}>
+          {/* 排序：三种口径（SCH-006）。放 URL 里，刷新/后退都保持同一个视角。 */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
+            <div className="flex flex-col gap-1 text-sm">
+              <label htmlFor="demos-sort">排序</label>
+              <Select
+                id="demos-sort"
+                value={sort}
+                options={SORT_OPTIONS}
+                onChange={(next) => changeSort(next as SortMode)}
+              />
+            </div>
 
-        <form className="mt-4 flex max-w-xl items-end gap-2" onSubmit={submitSearch} role="search">
-          <label className="flex flex-1 flex-col gap-1 text-sm">
-            关键词
-            <Input
-              type="search"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="标题或简介里的词"
-              maxLength={100}
-              aria-label="搜索作品"
-            />
-          </label>
-          <Button type="submit" primary>
-            搜索
-          </Button>
-          {q ? (
-            <Button type="button" onClick={clearSearch}>
-              清除
-            </Button>
-          ) : null}
-        </form>
+            <form className="flex flex-1 items-end gap-2" onSubmit={submitSearch} role="search">
+              <label className="flex flex-1 flex-col gap-1 text-sm">
+                关键词
+                <Input
+                  type="search"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="标题或简介里的词"
+                  maxLength={100}
+                  aria-label="搜索作品"
+                />
+              </label>
+              <Button type="submit" primary>
+                搜索
+              </Button>
+              {q ? (
+                <Button type="button" onClick={clearSearch}>
+                  清除
+                </Button>
+              ) : null}
+            </form>
+          </div>
 
-        {/* 推荐条自己决定渲不渲染：未登录、没有种子、读失败都整块不出。 */}
-        <div className="mt-6">
-          <RecommendationStrip />
-        </div>
-
-        {/*
-          筛选器只在目录读到之后出现：目录没来时给出一个空壳会让人以为「一个都筛不了」。
-          只列「至少有一件作品在用」（demoCount > 0）或「当前已选中」的词条——
-          92 条里大半是 0，全列出来会把筛选器变成一面墙。
-        */}
-        {catalog.data ? (
-          <details className="mt-4 max-w-xl" open={activeFacets > 0}>
-            <summary className="cursor-pointer text-sm text-gray-600">
-              筛选{activeFacets > 0 ? `（已选 ${activeFacets} 项）` : ''}
-              {activeFacets > 0 ? (
-                <span className="ml-3">
-                  <Button type="button" inline onClick={clearFacets}>
-                    清除筛选
+          {/* 已选条件条：只在真的有筛选时出现；移除一枚 chip 与取消勾选同一条路径（都回第 1 页）。 */}
+          {activeFacets > 0 ? (
+            <div className={shared.activeBar}>
+              <span className="text-sm text-[var(--ink-3)]">已选</span>
+              {activeChips.map(({ facet, slug, label }) => (
+                <span key={facet + ':' + slug} className={shared.chip}>
+                  <span>{label}</span>
+                  <Button
+                    type="button"
+                    inline
+                    className={shared.chipRemove}
+                    aria-label={'移除筛选 ' + label}
+                    onClick={() => toggleFacet(facet, slug, false)}
+                  >
+                    ×
                   </Button>
                 </span>
-              ) : null}
-            </summary>
+              ))}
+              <Button type="button" inline onClick={clearFacets}>
+                清除筛选
+              </Button>
+            </div>
+          ) : null}
 
-            <div className="mt-3 flex flex-col gap-3">
-              {catalog.data.dimensions.map((dim) => {
-                const options = catalog.data.items.filter(
-                  (c) =>
-                    c.dimension === dim.dimension &&
-                    (c.demoCount > 0 || facets[dim.dimension].includes(c.slug)),
-                );
-                if (options.length === 0) return null;
-                return (
-                  <div key={dim.dimension} className="flex flex-col gap-1">
-                    <p className="m-0 text-xs text-gray-600">{dim.label}</p>
+          {/*
+            筛选器只在目录读到之后出现：目录没来时给出一个空壳会让人以为「一个都筛不了」。
+            只列「至少有一件作品在用」（demoCount > 0）或「当前已选中」的词条——
+            92 条里大半是 0，全列出来会把筛选器变成一面墙。
+          */}
+          {catalog.data ? (
+            <details className="mt-4" open={activeFacets > 0}>
+              <summary className="cursor-pointer text-sm text-[var(--ink-3)]">
+                筛选{activeFacets > 0 ? `（已选 ${activeFacets} 项）` : ''}
+              </summary>
+
+              <div className="mt-3 flex flex-col gap-3">
+                {catalog.data.dimensions.map((dim) => {
+                  const options = catalog.data.items.filter(
+                    (c) =>
+                      c.dimension === dim.dimension &&
+                      (c.demoCount > 0 || facets[dim.dimension].includes(c.slug)),
+                  );
+                  if (options.length === 0) return null;
+                  return (
+                    <div key={dim.dimension} className="flex flex-col gap-1">
+                      <p className={'pp-mono-label m-0 ' + shared.filterDimLabel}>{dim.label}</p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1">
+                        {options.map((c) => (
+                          <Checkbox
+                            key={`${c.dimension}:${c.slug}`}
+                            label={`${c.label}（${c.demoCount}）`}
+                            checked={facets[dim.dimension].includes(c.slug)}
+                            indeterminate={false}
+                            disabled={isFetching}
+                            onChange={(e) => toggleFacet(dim.dimension, c.slug, e.target.checked)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* 模型维度不在分类目录里：它来自 models 表，与分类是两套数据。 */}
+                {models.data && models.data.length > 0 ? (
+                  <div className="flex flex-col gap-1">
+                    <p className={'pp-mono-label m-0 ' + shared.filterDimLabel}>模型</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-1">
-                      {options.map((c) => (
+                      {models.data.map((m) => (
                         <Checkbox
-                          key={`${c.dimension}:${c.slug}`}
-                          label={`${c.label}（${c.demoCount}）`}
-                          checked={facets[dim.dimension].includes(c.slug)}
+                          key={m.slug}
+                          label={m.name}
+                          checked={facets.model.includes(m.slug)}
                           indeterminate={false}
                           disabled={isFetching}
-                          onChange={(e) => toggleFacet(dim.dimension, c.slug, e.target.checked)}
+                          onChange={(e) => toggleFacet('model', m.slug, e.target.checked)}
                         />
                       ))}
                     </div>
                   </div>
-                );
-              })}
+                ) : null}
+              </div>
+            </details>
+          ) : null}
+        </div>
 
-              {/* 模型维度不在分类目录里：它来自 models 表，与分类是两套数据。 */}
-              {models.data && models.data.length > 0 ? (
-                <div className="flex flex-col gap-1">
-                  <p className="m-0 text-xs text-gray-600">模型</p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    {models.data.map((m) => (
-                      <Checkbox
-                        key={m.slug}
-                        label={m.name}
-                        checked={facets.model.includes(m.slug)}
-                        indeterminate={false}
-                        disabled={isFetching}
-                        onChange={(e) => toggleFacet('model', m.slug, e.target.checked)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </details>
-        ) : null}
+        {/* 推荐条自己决定渲不渲染：未登录、没有种子、读失败都整块不出。 */}
+        <RecommendationStrip />
       </div>
 
       {isPending && <Skeleton lines={6} lineHeight="h-24" />}
@@ -366,7 +399,7 @@ export function DemosPage() {
 
       {data && data.items.length > 0 && (
         <>
-          <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-7 p-0 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
             {data.items.map((demo) => (
               <li key={demo.slug}>
                 <DemoCard demo={demo} />
@@ -375,7 +408,9 @@ export function DemosPage() {
           </ul>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="whitespace-nowrap text-sm text-gray-500">共 {data.total} 个作品</span>
+            <span className={shared.mono + ' whitespace-nowrap text-sm text-[var(--ink-4)]'}>
+              共 {data.total} 个作品
+            </span>
 
             <Pagination
               page={data.page}

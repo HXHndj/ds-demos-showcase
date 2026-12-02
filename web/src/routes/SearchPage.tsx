@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorState, Input, Pagination, Skeleton } from '@/c
 import { Page } from '@/components/layout/page';
 import { DemoCard } from '@/features/demo/demo-card';
 import { listDemos, type DemoList } from '@/api';
+import shared from './public-pages.module.css';
 
 const PAGE_SIZE = 20;
 
@@ -34,6 +35,12 @@ export function SearchPage() {
     setParams(next);
   }
 
+  // 工具条里的「清除」：连页码一起清，回到「还没有搜索」。
+  function clearSearch() {
+    setDraft('');
+    setParams(new URLSearchParams());
+  }
+
   function goToPage(nextPage: number) {
     const next = new URLSearchParams(params);
     if (nextPage <= 1) next.delete('page');
@@ -43,23 +50,30 @@ export function SearchPage() {
 
   return (
     <Page title="搜索" description={q ? '关键词：' + q : '按标题或简介搜索公开作品。'}>
-      <form className="mt-6 flex max-w-xl items-end gap-2" onSubmit={submit} role="search">
-        <label className="flex flex-1 flex-col gap-1 text-sm">
-          关键词
-          <Input
-            fullWidth
-            type="search"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="标题或简介里的词"
-            maxLength={100}
-            aria-label="搜索作品"
-          />
-        </label>
-        <Button type="submit" primary>
-          搜索
-        </Button>
-      </form>
+      <div className={'mt-6 ' + shared.searchHero}>
+        <form className="flex items-end gap-2" onSubmit={submit} role="search">
+          <label className="flex flex-1 flex-col gap-1 text-sm">
+            关键词
+            <Input
+              fullWidth
+              type="search"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="标题或简介里的词"
+              maxLength={100}
+              aria-label="搜索作品"
+            />
+          </label>
+          <Button type="submit" primary>
+            搜索
+          </Button>
+          {q !== '' ? (
+            <Button type="button" onClick={clearSearch}>
+              清除
+            </Button>
+          ) : null}
+        </form>
+      </div>
 
       {q === '' ? (
         <div className="mt-6">
@@ -67,7 +81,7 @@ export function SearchPage() {
             title="还没有搜索"
             description="输入关键词后按搜索。"
             action={
-              <Link className="text-sm underline" to="/demos">
+              <Link className={shared.textLink} to="/demos">
                 去作品库
               </Link>
             }
@@ -96,11 +110,16 @@ export function SearchPage() {
         <div className="mt-6">
           <EmptyState
             title="没有找到作品"
-            description="换一个关键词，或者去作品库按分类筛选。"
+            description={`没有找到与「${q}」匹配的作品。换个关键词，或清除搜索条件。`}
             action={
-              <Link className="text-sm underline" to="/demos">
-                去作品库
-              </Link>
+              <>
+                <Button type="button" onClick={clearSearch}>
+                  清除搜索
+                </Button>
+                <Link className={shared.textLink} to="/demos">
+                  去作品库
+                </Link>
+              </>
             }
           />
         </div>
@@ -108,7 +127,7 @@ export function SearchPage() {
 
       {query.data && query.data.items.length > 0 ? (
         <>
-          <ul className="mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 m-0 grid list-none grid-cols-1 gap-x-4 gap-y-7 p-0 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
             {query.data.items.map((demo) => (
               <li key={demo.slug}>
                 <DemoCard demo={demo} />
@@ -116,7 +135,9 @@ export function SearchPage() {
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-sm text-gray-500">共 {query.data.total} 个结果</span>
+            <span className={shared.mono + ' whitespace-nowrap text-sm text-[var(--ink-4)]'}>
+              共 {query.data.total} 个结果
+            </span>
             <Pagination
               page={query.data.page}
               pageCount={Math.max(1, Math.ceil(query.data.total / query.data.pageSize))}

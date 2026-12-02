@@ -1,0 +1,57 @@
+/* ==========================================================================
+   首页 · 「分类索引」附页的内部分栏与取值行
+   ========================================================================== */
+
+/* 一栏起，≥1024 三栏（页面级断点只用 sm / lg 两档） */
+.indexCols {
+  display: grid;
+  gap: var(--sp-5) var(--sp-6);
+}
+
+@media (min-width: 1024px) {
+  .indexCols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 栏标题的字体与字距由 .pp-mono-label 工具类负责，这里只补色 */
+.indexColLabel {
+  color: var(--ink-3);
+}
+
+.indexRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line-1);
+  color: var(--ink-1);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.indexRow:last-child {
+  border-bottom: 0;
+}
+
+.indexRow:hover {
+  background: rgba(28, 26, 23, 0.025);
+}
+
+.indexName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.indexCount {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+}
