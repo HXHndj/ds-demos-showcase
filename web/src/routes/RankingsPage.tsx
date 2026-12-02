@@ -1,10 +1,11 @@
+import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { Button, EmptyState, ErrorState, Select, Skeleton } from '@/components/ui';
 import { Page } from '@/components/layout/page';
+import { FolderShell } from '@/features/demo/folder-shape';
 import { listRankings } from '@/api';
 import type { ListRankingsParams, RankingEntry } from '@/api';
-import shared from './public-pages.module.css';
 import styles from './RankingsPage.module.css';
 
 /**
@@ -65,34 +66,120 @@ function readRange(raw: string | null): Range {
   return RANGES.includes(raw as Range) ? (raw as Range) : 'all';
 }
 
-function Row({ entry, board }: { entry: RankingEntry; board: Board }) {
-  // 前三名是素列表里唯一的一处强调：名次换拉丁展示字体 + 青绿短线。
-  const isTop = entry.rank <= 3;
+function SpecimenPlaceholder({ compact = false }: { compact?: boolean }) {
   return (
-    <li
-      className={isTop ? styles.rankRow + ' ' + styles.rankRowIsTop : styles.rankRow}
-      data-rank={isTop ? 'top' : undefined}
-    >
-      <span className={styles.rankNo}>{entry.rank}</span>
-      <div className={styles.rankMain}>
-        {/* 纸片缩略图：coverUrl 为空就不渲染，不留一块占位灰底。 */}
-        {entry.demo.coverUrl ? (
-          <span className={shared.thumb}>
+    <div className={compact ? styles.restPlaceholder : styles.podiumPlaceholder} aria-hidden="true">
+      <svg
+        width={compact ? 16 : 22}
+        height={compact ? 16 : 22}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z" />
+        <path d="M14 3.5V8.5h5" />
+        <path d="M9 13h6" />
+      </svg>
+      {compact ? null : <span className={styles.podiumPlaceholderCode}>暂无封面</span>}
+    </div>
+  );
+}
+
+/** 前三名领奖台：磨砂 PP 一体式档案夹，突出名次与指标。 */
+function PodiumCard({ entry, board }: { entry: RankingEntry; board: Board }) {
+  const hostRef = useRef<HTMLAnchorElement>(null);
+  const displayTitle = entry.demo.title ?? entry.demo.slug;
+  const classifications = entry.demo.classifications ?? [];
+  const primaryTag = classifications[0]?.label;
+  const tagsText = classifications.map((c) => c.label).join(' · ');
+  const tabAside = entry.rank === 1 ? (primaryTag ?? '榜首') : primaryTag;
+
+  return (
+    <li className={styles.podiumItem} data-rank="top" data-place={entry.rank}>
+      <Link ref={hostRef} to={'/demos/' + entry.demo.slug} className={styles.podiumLink}>
+        <div className={styles.podiumShapeWrap}>
+          <FolderShell
+            preset="card"
+            tabLabel={`TOP 0${entry.rank}`}
+            tabAside={tabAside}
+            tabTitle={`TOP 0${entry.rank}`}
+            hostRef={hostRef}
+            className={styles.podiumShell}
+          >
+            <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
+              <div className="flex items-center justify-between gap-3 px-4 pb-2.5">
+                <span className={styles.podiumRank}>{entry.rank}</span>
+                <span className={styles.podiumMetric}>{formatValue(board, entry.value)}</span>
+              </div>
+
+              <div className="relative z-[1] px-3">
+                <div className={styles.podiumArt}>
+                  {entry.demo.coverUrl ? (
+                    <img src={entry.demo.coverUrl} alt="" decoding="async" />
+                  ) : (
+                    <SpecimenPlaceholder />
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.podiumPocket}>
+                <h2 className={styles.podiumTitle} title={displayTitle}>
+                  {displayTitle}
+                </h2>
+                {tagsText ? (
+                  <p className={styles.podiumTags} title={tagsText}>
+                    {tagsText}
+                  </p>
+                ) : (
+                  <p className={styles.podiumTags} aria-hidden="true">
+                    {'\u00A0'}
+                  </p>
+                )}
+              </div>
+            </div>
+          </FolderShell>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+/** 第 4 名及之后：双栏纸白横向卡片，保持信息密度与阅读节奏。 */
+function RunnerUpCard({ entry, board }: { entry: RankingEntry; board: Board }) {
+  const displayTitle = entry.demo.title ?? entry.demo.slug;
+  const tagsText = entry.demo.classifications?.length
+    ? entry.demo.classifications.map((c) => c.label).join(' · ')
+    : '';
+
+  return (
+    <li className="min-w-0">
+      <Link to={'/demos/' + entry.demo.slug} className={styles.restCard}>
+        <span className={styles.restRank}>{entry.rank}</span>
+
+        <span className={styles.restThumb}>
+          {entry.demo.coverUrl ? (
             <img src={entry.demo.coverUrl} alt="" decoding="async" />
+          ) : (
+            <SpecimenPlaceholder compact />
+          )}
+        </span>
+
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className={styles.restTitle} title={displayTitle}>
+            {displayTitle}
           </span>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <Link to={'/demos/' + entry.demo.slug} className={styles.rankTitle}>
-            {entry.demo.title ?? entry.demo.slug}
-          </Link>
-          {entry.demo.classifications?.length ? (
-            <span className={styles.rankTags}>
-              {entry.demo.classifications.map((c) => c.label).join(' · ')}
+          {tagsText ? (
+            <span className={styles.restTags} title={tagsText}>
+              {tagsText}
             </span>
           ) : null}
-        </div>
-      </div>
-      <span className={styles.rankValue}>{formatValue(board, entry.value)}</span>
+        </span>
+
+        <span className={styles.restMetric}>{formatValue(board, entry.value)}</span>
+      </Link>
     </li>
   );
 }
@@ -125,33 +212,39 @@ export function RankingsPage() {
   }
 
   const items = query.data?.items ?? [];
+  const podiumEntries = items.slice(0, 3);
+  const runnerUpEntries = items.slice(3);
 
   return (
     <Page
       title="作品榜"
       description="只统计当前已上架的作品；并列按「平均分 → 评分人数 → 5 分票」，最后比较晚上架。"
+      actions={
+        query.data ? <span className={styles.headerMeta}>共 {items.length} 件上榜</span> : undefined
+      }
     >
-      {/* 本页是 narrow 版心（内容 672px，面板内宽 640px）：6 个口径按钮 + 时间范围
-          要同排放得下，用 sm 按钮与 8px 列间距；不用共享 .toolbar 的 12px 间距。 */}
-      <div className={shared.panel + ' mt-6 flex flex-wrap items-center gap-2'}>
-        {BOARD_OPTIONS.map((option) => (
-          <Button
-            key={option.value}
-            type="button"
-            size="sm"
-            primary={board === option.value}
-            aria-pressed={board === option.value}
-            onClick={() => update({ board: option.value })}
-          >
-            {option.label}
-          </Button>
-        ))}
-        {/* Select 根节点 width:100%，必须给它一个固定宽度的容器，否则会把 label 挤成两行。 */}
-        <div className="ml-auto flex shrink-0 items-center gap-2 text-sm">
-          <label htmlFor="rankings-range" className="shrink-0 whitespace-nowrap">
+      {/* 无框单基线工具条：左侧半透明胶囊分段口径 + 右侧时间范围选择。 */}
+      <div className={styles.toolbar}>
+        <div className={styles.segmented} role="group" aria-label="排行口径">
+          {BOARD_OPTIONS.map((option) => (
+            <Button
+              key={option.value}
+              type="button"
+              inline
+              className={styles.segmentedBtn}
+              aria-pressed={board === option.value}
+              onClick={() => update({ board: option.value })}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+
+        <div className={styles.rangeWrap}>
+          <label htmlFor="rankings-range" className="whitespace-nowrap text-xs text-[var(--ink-4)]">
             时间范围
           </label>
-          <div className="w-32 shrink-0">
+          <div className={styles.rangeSelect}>
             <Select
               id="rankings-range"
               value={range}
@@ -187,12 +280,28 @@ export function RankingsPage() {
           />
         ) : null}
 
-        {items.length > 0 ? (
-          <ol className={styles.rankList}>
-            {items.map((entry) => (
-              <Row key={entry.demo.slug} entry={entry} board={board} />
-            ))}
-          </ol>
+        {podiumEntries.length > 0 ? (
+          <section aria-label="前三名">
+            <ol className={styles.podiumGrid} data-count={podiumEntries.length}>
+              {podiumEntries.map((entry) => (
+                <PodiumCard key={entry.demo.slug} entry={entry} board={board} />
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        {runnerUpEntries.length > 0 ? (
+          <section className="mt-8" aria-label="后续名次">
+            <div className="mb-3.5 flex items-center gap-3">
+              <span className="pp-mono-label text-[var(--ink-4)]">第 4 名及之后</span>
+              <span className="h-px flex-1 bg-[var(--line-1)]" aria-hidden="true" />
+            </div>
+            <ol className={styles.restGrid} start={4}>
+              {runnerUpEntries.map((entry) => (
+                <RunnerUpCard key={entry.demo.slug} entry={entry} board={board} />
+              ))}
+            </ol>
+          </section>
         ) : null}
       </div>
     </Page>

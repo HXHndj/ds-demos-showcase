@@ -201,7 +201,7 @@ export const pages: readonly PageEntry[] = [
     description: '按不同口径与时间范围看作品。',
     group: 'public',
     access: { kind: 'public' },
-    width: 'narrow',
+    width: 'wide',
     availability: 'ready',
     nav: { area: 'primary', label: '排行榜', order: 20 },
   },
