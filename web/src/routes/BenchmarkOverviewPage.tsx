@@ -10,6 +10,8 @@ import {
 } from '@/api';
 import { categoryLabel } from '@/content/benchmark-sources';
 import { tierLabel } from '@/content/benchmark-tier';
+import models from './models-benchmarks.module.css';
+import bench from './benchmarks-pages.module.css';
 
 /**
  * 模型 × 基准总览（`/benchmarks/overview`，#571 / #572）。
@@ -75,7 +77,7 @@ function TruncationNotice({ data }: { data: BenchmarkOverview }) {
   }
 
   return (
-    <p role="status" className="mt-6 text-sm text-gray-600">
+    <p role="status" className="m-0 mt-6 text-sm text-[var(--ink-2)]">
       矩阵有行列上限，超出的部分不展示：{parts.join('；')}。
     </p>
   );
@@ -101,7 +103,7 @@ export function BenchmarkOverviewPage() {
         '列按能力象限分组、行按覆盖的榜数排序；超出上限时这里会写明只显示前几列 / 行。'
       }
       actions={
-        <Link to="/benchmarks" className="text-sm underline">
+        <Link to="/benchmarks" className={models.textLink}>
           基准目录
         </Link>
       }
@@ -134,14 +136,14 @@ export function BenchmarkOverviewPage() {
           <TruncationNotice data={query.data} />
           {/* 窄屏横向滚动；限高让表头与首列的 sticky 真的有东西可吸。 */}
           <div className="mt-6 max-h-[70vh] overflow-auto">
-            <table className="w-full min-w-[48rem] border-collapse text-sm">
+            <table className={models.table + ' min-w-[48rem]'}>
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
+                <tr>
                   {/* 首列与表头吸顶：四角单元格压在所有滚动内容之上。 */}
                   <th
                     scope="col"
                     rowSpan={2}
-                    className="sticky top-0 left-0 z-30 bg-white py-2 pr-4 text-left font-medium"
+                    className={models.matrixCorner + ' sticky top-0 left-0 z-30'}
                   >
                     模型
                   </th>
@@ -150,26 +152,22 @@ export function BenchmarkOverviewPage() {
                       key={group.category}
                       scope="colgroup"
                       colSpan={group.columns.length}
-                      className="py-2 pr-4 font-medium"
+                      className={bench.matrixGroup}
                     >
                       {group.label}
                     </th>
                   ))}
                 </tr>
-                <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
+                <tr>
                   {query.data.columns.map((column) => (
-                    <th
-                      key={column.benchmarkSlug}
-                      scope="col"
-                      className="sticky top-0 z-20 bg-white py-2 pr-4 font-medium"
-                    >
+                    <th key={column.benchmarkSlug} scope="col" className="sticky top-0 z-20">
                       <Link
                         to={'/benchmarks/' + column.benchmarkSlug}
-                        className="text-gray-900 underline-offset-2 hover:underline"
+                        className={bench.matrixHeadLink}
                       >
                         {column.name}
                       </Link>
-                      <span className="mt-0.5 block font-normal text-gray-500">
+                      <span className={bench.matrixColMeta + ' mt-0.5'}>
                         {column.unit ? column.unit + ' · ' : ''}
                         {column.version}
                       </span>
@@ -181,31 +179,25 @@ export function BenchmarkOverviewPage() {
                 {query.data.rows.map((row) => {
                   const cells = rowCells(row);
                   return (
-                    <tr key={row.modelSlug} className="border-b border-gray-100">
-                      <th
-                        scope="row"
-                        className="sticky left-0 z-10 bg-white py-2 pr-4 text-left font-normal"
-                      >
-                        <Link
-                          to={'/models/' + row.modelSlug}
-                          className="text-gray-900 underline-offset-2 hover:underline"
-                        >
+                    <tr key={row.modelSlug}>
+                      <th scope="row" className="sticky left-0 z-10">
+                        <Link to={'/models/' + row.modelSlug} className={models.cellLink}>
                           {row.modelName}
                         </Link>
                       </th>
                       {query.data.columns.map((column) => {
                         const cell = cells.get(column.benchmarkSlug);
                         return (
-                          <td key={column.benchmarkSlug} className="py-2 pr-4 text-gray-600">
+                          <td key={column.benchmarkSlug} className={bench.matrixCell}>
                             {cell ? (
                               <>
-                                {formatScore(cell.rawScore)}
+                                <span className={models.cellNum}>{formatScore(cell.rawScore)}</span>
                                 {cell.rank === null ? null : (
-                                  <span className="ml-1 text-xs text-gray-500">#{cell.rank}</span>
+                                  <span className={bench.matrixRank + ' ml-1'}>#{cell.rank}</span>
                                 )}
                               </>
                             ) : (
-                              <span className="text-gray-400">—</span>
+                              <span className={models.cellDash}>—</span>
                             )}
                           </td>
                         );
