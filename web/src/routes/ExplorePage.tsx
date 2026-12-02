@@ -1,10 +1,18 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui';
 import { Page, PageSection } from '@/components/layout/page';
 import { DemoCard } from '@/features/demo/demo-card';
-import { listDemos, type DemoList } from '@/api';
+import {
+  FrostedStackFolder,
+  pinPaletteFor,
+  type StackFolderItem,
+} from '@/features/demo/FrostedStackFolder';
+import { breakpointFor, stackCssVars } from '@/features/demo/stack-geometry';
+import { listDemos, type DemoList, type DemoSummary } from '@/api';
 import shared from './public-pages.module.css';
+import styles from './ExplorePage.module.css';
 
 const SIZE = 6;
 
@@ -60,9 +68,104 @@ function DemoSection({
   );
 }
 
+/** 探索页中段的「本周一件」打开 3D 磨砂 PP 文件夹特展。 */
+function WeeklyFeature({ pick }: { pick: DemoSummary }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageVars, setStageVars] = useState<Record<string, string>>(() =>
+    stackCssVars(breakpointFor(typeof window === 'undefined' ? 1440 : window.innerWidth)),
+  );
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const apply = () => {
+      const bp = breakpointFor(window.innerWidth);
+      const w = el.clientWidth || bp.stage.w;
+      const h = el.clientHeight || bp.stage.h;
+      setStageVars(stackCssVars(bp, w, h));
+    };
+
+    apply();
+
+    let timer: number | null = null;
+    const onResize = () => {
+      if (timer !== null) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        apply();
+      }, 80);
+    };
+    window.addEventListener('resize', onResize);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => apply());
+      ro.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (timer !== null) window.clearTimeout(timer);
+      ro?.disconnect();
+    };
+  }, []);
+
+  const displayTitle = pick.title ?? '（无标题）';
+  const dateText = new Date(pick.createdAt).toLocaleDateString('zh-CN');
+  const tags = (pick.classifications ?? []).map((item) => item.label);
+  const metaParts = [...tags.slice(0, 3), '发布于 ' + dateText];
+
+  const folderItem = useMemo<StackFolderItem>(
+    () => ({
+      id: pick.slug,
+      code: 'WK · 01',
+      kicker: '本周一件',
+      title: displayTitle,
+      subtitle: [tags[0], dateText].filter(Boolean).join(' · '),
+      tags: tags.slice(0, 3),
+      coverUrl: pick.coverUrl,
+      pinChar: displayTitle.trim().slice(0, 1) || '选',
+      pinColors: pinPaletteFor(pick.slug),
+    }),
+    [pick.slug, pick.coverUrl, displayTitle, dateText, tags],
+  );
+
+  return (
+    <section className={styles.feature} aria-labelledby="explore-feature-title">
+      <div
+        ref={stageRef}
+        className={styles.featureStage}
+        style={stageVars as CSSProperties}
+        aria-hidden="true"
+      >
+        <span className="stack-floor-shadow" aria-hidden="true" />
+        <span className={'folder-stack ' + styles.featureStack}>
+          <FrostedStackFolder item={folderItem} slot={0} rel="active" open />
+        </span>
+      </div>
+
+      <div className={styles.featureText}>
+        <p className={'pp-mono-label ' + styles.featureKicker}>WK · 01 · 本周一件</p>
+        <h2 id="explore-feature-title" className={styles.featureTitle}>
+          {displayTitle}
+        </h2>
+        <p className={styles.featureMeta}>{metaParts.join(' · ')}</p>
+        <Link to={'/demos/' + pick.slug} className={styles.featureCta}>
+          <span>查看作品</span>
+          <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export function ExplorePage() {
   const hot = useQuery({ queryKey: ['explore', 'hot'], queryFn: () => load('hot') });
   const latest = useQuery({ queryKey: ['explore', 'latest'], queryFn: () => load('latest') });
+
+  const hotItems = hot.data?.items ?? [];
+  const weeklyPick = hotItems.find((item) => Boolean(item.coverUrl)) ?? hotItems[0] ?? null;
 
   return (
     <Page
@@ -87,6 +190,7 @@ export function ExplorePage() {
           query={hot}
           moreTo="/demos?sort=hot"
         />
+        {weeklyPick ? <WeeklyFeature pick={weeklyPick} /> : null}
         <DemoSection
           title="刚刚上架"
           description="最近发布的作品；发布时间从新到旧。"
