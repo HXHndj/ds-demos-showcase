@@ -9,6 +9,7 @@ import {
   removeCollectionItem,
 } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
+import shared from '@/routes/detail-pages.module.css';
 
 /**
  * 详情页的收藏入口（#438 / COL-001、COL-008）。
@@ -16,8 +17,6 @@ import { useAuth } from '@/features/auth/AuthContext';
  * 两条路径不混用：
  *   - 「收藏」按钮 = 切换默认夹；
  *   - 「加入指定夹」= 展开自定义夹逐个勾选。
- *
- * 未登录时只给一句登录提示：写请求在服务端是 401/403，前端不给一个注定失败的按钮。
  */
 export function CollectionControls({ slug }: { slug: string }) {
   const { me, isLoading } = useAuth();
@@ -79,10 +78,10 @@ export function CollectionControls({ slug }: { slug: string }) {
 
   if (me === null) {
     return (
-      <p className="mt-4 text-sm text-gray-500">
+      <p className="m-0 text-sm text-[var(--ink-4)]">
         登录后可收藏这件作品。
         <Link
-          className="ml-2 underline"
+          className={'ml-2 ' + shared.textLink}
           to={'/login?return_to=' + encodeURIComponent(location.pathname)}
         >
           去登录
@@ -92,26 +91,20 @@ export function CollectionControls({ slug }: { slug: string }) {
   }
 
   if (status.isPending || collections.isPending) {
-    return (
-      <div className="mt-4">
-        <Skeleton lines={1} />
-      </div>
-    );
+    return <Skeleton lines={1} />;
   }
 
   if (status.isError || collections.isError) {
     return (
-      <div className="mt-4">
-        <ErrorState
-          title="收藏状态加载失败"
-          description="先别点收藏：这里读不到你已有的收藏夹。"
-          onRetry={() => {
-            void status.refetch();
-            void collections.refetch();
-          }}
-          retrying={status.isFetching || collections.isFetching}
-        />
-      </div>
+      <ErrorState
+        title="收藏状态加载失败"
+        description="先别点收藏：这里读不到你已有的收藏夹。"
+        onRetry={() => {
+          void status.refetch();
+          void collections.refetch();
+        }}
+        retrying={status.isFetching || collections.isFetching}
+      />
     );
   }
 
@@ -122,7 +115,7 @@ export function CollectionControls({ slug }: { slug: string }) {
   const busy = add.isPending || remove.isPending;
 
   return (
-    <section className="mt-4 space-y-2" aria-label="收藏">
+    <section className="space-y-2" aria-label="收藏">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
@@ -135,17 +128,17 @@ export function CollectionControls({ slug }: { slug: string }) {
         >
           {inDefault ? '已收藏' : '收藏'}
         </Button>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-[var(--ink-4)]">
           {inDefault ? '已加入默认收藏夹' : '加入默认收藏夹'}
         </span>
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-gray-600">加入指定夹</summary>
+        <summary className="cursor-pointer text-[var(--ink-3)]">加入指定夹</summary>
         {custom.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-[var(--ink-4)]">
             还没有自定义收藏夹。
-            <Link className="ml-2 underline" to="/me/collections">
+            <Link className={'ml-2 ' + shared.textLink} to="/me/collections">
               去新建
             </Link>
           </p>
@@ -170,7 +163,7 @@ export function CollectionControls({ slug }: { slug: string }) {
       </details>
 
       {error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className={shared.fieldError}>
           {error}
         </p>
       ) : null}

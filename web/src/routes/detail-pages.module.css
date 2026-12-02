@@ -1,0 +1,658 @@
+/* ==========================================================================
+   详情 / 投稿 / 认证 / 静态 10 页 · 共享磨砂 PP 档案室样式与表单/阅读家族
+   ========================================================================== */
+
+/* ---------- 标题与排版 ---------- */
+.serifTitle {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+
+.displayTitle {
+  font-family: var(--font-display);
+}
+
+.stageTitle {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-4);
+  letter-spacing: 0.02em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-4);
+}
+
+/* ---------- 面板与附页 ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-paper);
+  padding: var(--sp-4) 20px;
+}
+
+.sheetTabbed {
+  position: relative;
+  margin-top: 36px;
+  padding-top: 27px;
+}
+
+.sheetEar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 13px;
+  border: 1px solid var(--pp-line);
+  border-bottom: none;
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
+  box-shadow: inset 1px 1px 0 var(--pp-edge);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.sheetBody {
+  padding: var(--sp-4) 20px;
+  border: 1px solid var(--pp-line);
+  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+/* ---------- 徽章 ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--cream-edge);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badgeSuccess {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: color-mix(in oklab, var(--success) 26%, transparent);
+}
+
+.badgeWarn {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-color: color-mix(in oklab, var(--warn) 26%, transparent);
+}
+
+.badgeDanger {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 26%, transparent);
+}
+
+.badgeInfo {
+  color: var(--info);
+  background: var(--info-soft);
+  border-color: color-mix(in oklab, var(--info) 26%, transparent);
+}
+
+.badgeNeutral {
+  color: var(--ink-3);
+  background: var(--cream-2);
+  border-color: var(--cream-edge);
+}
+
+/* ---------- 提示条 ---------- */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.bannerInfo {
+  background: var(--info-soft);
+  border-color: color-mix(in oklab, var(--info) 28%, transparent);
+  color: var(--info);
+}
+
+.bannerWarn {
+  background: var(--warn-soft);
+  border-color: color-mix(in oklab, var(--warn) 28%, transparent);
+  color: var(--warn);
+}
+
+.bannerDanger {
+  background: var(--danger-soft);
+  border-color: color-mix(in oklab, var(--danger) 28%, transparent);
+  color: var(--danger);
+}
+
+.bannerSuccess {
+  background: var(--success-soft);
+  border-color: color-mix(in oklab, var(--success) 28%, transparent);
+  color: var(--success);
+}
+
+.fieldError {
+  font-size: var(--fs-small);
+  color: var(--danger);
+  line-height: 1.5;
+}
+
+/* ---------- 链接与胶囊入口 ---------- */
+.textLink {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: rgba(60, 50, 36, 0.28);
+  text-underline-offset: 3px;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.textLink:hover {
+  color: var(--ink-1);
+  text-decoration-color: var(--ink-1);
+}
+
+.pillLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow:
+    0 1px 2px rgba(62, 50, 34, 0.05),
+    0 6px 16px -10px rgba(62, 50, 34, 0.14);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pillLink:hover {
+  background: var(--cream-1);
+  border-color: var(--line-3);
+}
+
+.pillLinkPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--pill-ink);
+  border-radius: var(--r-pill);
+  background: var(--pill-ink);
+  color: var(--ink-inverse);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow:
+    0 1px 2px rgba(62, 50, 34, 0.05),
+    0 6px 16px -10px rgba(62, 50, 34, 0.14);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pillLinkPrimary:hover {
+  background: #2f2c28;
+  border-color: #2f2c28;
+}
+
+/* ---------- 纸片缩略图 ---------- */
+.paperThumb {
+  width: 76px;
+  height: 51px;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-paper);
+  flex-shrink: 0;
+}
+
+.paperThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbSm {
+  width: 56px;
+  height: 35px;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-paper);
+  flex-shrink: 0;
+}
+
+.thumbSm img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumbSmEmpty {
+  width: 56px;
+  height: 35px;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--cream-1);
+  flex-shrink: 0;
+}
+
+/* ---------- 认证卡片 ---------- */
+.authCard {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-paper);
+  padding: 28px 24px;
+}
+
+.authFoot {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line-1);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+/* ---------- 投稿 / 编辑表单 ---------- */
+.formSheet {
+  padding: var(--sp-5) 20px;
+  border: 1px solid var(--pp-line);
+  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.formSection {
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line-1);
+}
+
+.formSection:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.formSectionTitle {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.fieldLabel {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.fieldHint {
+  font-size: var(--fs-small);
+  color: var(--ink-4);
+  line-height: 1.5;
+}
+
+.formActions {
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line-1);
+}
+
+/* ---------- 回执与 404 ---------- */
+.receipt {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-paper);
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
+}
+
+.notFound {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-paper);
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
+}
+
+.notFoundCode {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  fill: var(--ink-3);
+}
+
+/* ---------- 长文阅读 ---------- */
+.prose {
+  max-width: 66ch;
+  font-size: var(--fs-read);
+  line-height: var(--lh-read);
+  color: var(--ink-2);
+}
+
+.prose h2 {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  color: var(--ink-1);
+}
+
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.4em;
+}
+
+/* ==========================================================================
+   作品详情页专属样式（与共享配方合并为一份 module：批次文件预算硬性 ≤19）
+   ========================================================================== */
+
+.detailLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .detailLayout {
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  }
+}
+
+.detailMain {
+  min-width: 0;
+}
+
+.detailSide {
+  min-width: 0;
+}
+
+.detailSide > :first-child {
+  margin-top: 0;
+}
+
+/* ---------- 统计与操作条 ---------- */
+.headStats {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+/* ---------- 预览台 ---------- */
+.stageHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.stageFrame {
+  padding: 6px;
+  border: 1px solid var(--pp-line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
+  box-shadow: var(--shadow-paper);
+}
+
+.stageInner {
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--paper);
+}
+
+.offsite {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-paper);
+  padding: var(--sp-4) 20px;
+}
+
+.descText {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+
+/* ---------- 作品信息事实行 ---------- */
+.factRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.factRow:first-child {
+  padding-top: 0;
+}
+
+.factRow:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.factLabel {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-4);
+}
+
+.factValue {
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+}
+
+.factNote {
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--cream-1);
+  color: var(--ink-2);
+  font-size: var(--fs-caption);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--line-3);
+  background: var(--cream-2);
+  color: var(--ink-1);
+}
+
+/* ---------- 生命周期确认框 ---------- */
+.confirmBox {
+  border: 1px solid color-mix(in oklab, var(--danger) 28%, transparent);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-small);
+  color: var(--danger);
+}
+
+/* ---------- 相关作品 ---------- */
+.relatedList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.relatedItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line-1);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.relatedItem:last-child {
+  border-bottom: none;
+}
+
+.relatedItem:hover {
+  background-color: rgba(28, 26, 23, 0.025);
+}
+
+.relatedTitle {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  color: var(--ink-1);
+  line-height: var(--lh-snug);
+}
+
+.relatedMeta {
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+/* ---------- 作品动态 ---------- */
+.timelineList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.timelineRow:last-child {
+  border-bottom: none;
+}
+
+.timelineTime {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+/* ---------- 申诉区 ---------- */
+.appealBox {
+  border: 1px solid color-mix(in oklab, var(--warn) 28%, transparent);
+  border-radius: var(--r-lg);
+  background: var(--warn-soft);
+  padding: var(--sp-4) 20px;
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+}
+
+.appealState {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+/* ---------- 版本历史 ---------- */
+.revisionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-1);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.revisionRow:first-child {
+  border-top: 1px solid var(--line-2);
+}
+
+.revisionRow:hover {
+  background-color: rgba(28, 26, 23, 0.025);
+}
+
+.revMeta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
