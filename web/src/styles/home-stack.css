@@ -166,18 +166,6 @@
     var(--float-extra,);
 }
 
-.paper-sheet.sheet-back {
-  --float-extra: rotateZ(-2.6deg);
-  background: linear-gradient(145deg, #ffffff 0%, #f5f1e8 100%);
-  left: calc(var(--g-card-x0, 120px) - 6px);
-  top: calc(var(--g-card-y0, 36px) - 3px);
-  right: calc(100% - var(--g-card-x1, 302px) + 9px);
-  bottom: calc(100% - var(--g-card-y1, 220px) + 2px);
-  box-shadow:
-    0 2px 4px rgba(72, 60, 42, 0.06),
-    0 10px 18px -12px rgba(72, 60, 42, 0.22);
-}
-
 /* 卡面两层：底模糊（透出前盖）+ 顶清晰（仅露在前盖上沿之外） */
 .paper-art {
   position: absolute;

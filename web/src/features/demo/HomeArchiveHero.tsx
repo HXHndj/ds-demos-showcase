@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link } from 'react-router';
+import { Button } from '@/components/ui';
 import { FrostedStackFolder, type StackFolderItem } from '@/features/demo/FrostedStackFolder';
 import { breakpointFor, frontRect, stackCssVars } from '@/features/demo/stack-geometry';
 import styles from '@/routes/HomePage.module.css';
@@ -21,12 +22,15 @@ const TIMING = {
   recycle: 420,
   settle: 470,
   intro: 280,
+  autoCycle: 6000,
 } as const;
 
 export interface ArchiveEntry {
   id: string;
   code: string;
   label: string;
+  dimension?: string;
+  slug?: string;
   dimensionLabel: string;
   count: number;
   href: string;
@@ -44,30 +48,38 @@ interface RingSlot {
   arriving: boolean;
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function initialSlots(ids: readonly string[]): RingSlot[] {
-  return Array.from({ length: VISIBLE_STACK_SLOTS }, (_, i) => ({
-    ringKey: i,
-    entryId: ids[i % ids.length],
-    slot: i,
-    rel: i === 0 ? 'active' : 'behind',
-    open: false,
+function makeSlot(ringKey: number, slot: number, entryId: string, open = false): RingSlot {
+  return {
+    ringKey,
+    entryId,
+    slot,
+    rel: slot === 0 ? 'active' : 'behind',
+    open,
     leaving: false,
     returning: false,
     arriving: false,
-  }));
+  };
 }
 
-/** 管理 4 层 3D 磨砂文件夹的队列轮转、悬停防抖与切换节奏。 */
-export function useArchiveStack(entries: readonly ArchiveEntry[]) {
+/** 管理 4 层 3D 磨砂文件夹的队列轮转、悬停防抖、柔和自动轮播与切换节奏。 */
+export function useArchiveStack(entries: readonly ArchiveEntry[], paused = false) {
   const entryMap = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const allIds = useMemo(() => entries.map((e) => e.id), [entries]);
+  const cycleEntries = useMemo(
+    () => entries.filter((e) => !e.id.startsWith('pad-')).slice(0, 6),
+    [entries],
+  );
 
-  const [slots, setSlots] = useState<RingSlot[]>(() => initialSlots(allIds));
+  const [slots, setSlots] = useState<RingSlot[]>(() =>
+    Array.from({ length: VISIBLE_STACK_SLOTS }, (_, i) =>
+      makeSlot(i, i, allIds[i % allIds.length]),
+    ),
+  );
   const [activeId, setActiveId] = useState<string>(() => allIds[0] ?? 'all');
   const [captionId, setCaptionId] = useState<string>(() => allIds[0] ?? 'all');
   const [captionSwitching, setCaptionSwitching] = useState(false);
@@ -111,13 +123,14 @@ export function useArchiveStack(entries: readonly ArchiveEntry[]) {
     timersRef.current = [];
   }, []);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       clearTimers();
       if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current);
       if (capTimerRef.current !== null) window.clearTimeout(capTimerRef.current);
-    };
-  }, [clearTimers]);
+    },
+    [clearTimers],
+  );
 
   const selectCategory = useCallback(
     (targetId: string) => {
@@ -153,17 +166,8 @@ export function useArchiveStack(entries: readonly ArchiveEntry[]) {
       if (prefersReducedMotion()) {
         setSlots((prev) =>
           prev.map((s) => {
-            const nextSlot = s.slot === 0 ? 3 : s.slot - 1;
-            return {
-              ...s,
-              slot: nextSlot,
-              entryId: nextQueue[nextSlot % nextQueue.length],
-              rel: nextSlot === 0 ? 'active' : 'behind',
-              open: nextSlot === 0,
-              leaving: false,
-              returning: false,
-              arriving: false,
-            };
+            const next = s.slot === 0 ? 3 : s.slot - 1;
+            return makeSlot(s.ringKey, next, nextQueue[next % nextQueue.length], next === 0);
           }),
         );
         return;
@@ -175,16 +179,10 @@ export function useArchiveStack(entries: readonly ArchiveEntry[]) {
           if (s.slot === 0) {
             return { ...s, open: false, leaving: true, arriving: false, returning: false };
           }
-          const nextSlot = s.slot - 1;
+          const next = s.slot - 1;
           return {
-            ...s,
-            slot: nextSlot,
-            entryId: nextQueue[nextSlot % nextQueue.length],
-            rel: nextSlot === 0 ? 'active' : 'behind',
-            open: false,
-            leaving: false,
-            returning: false,
-            arriving: nextSlot === 0,
+            ...makeSlot(s.ringKey, next, nextQueue[next % nextQueue.length]),
+            arriving: next === 0,
           };
         }),
       );
@@ -243,6 +241,17 @@ export function useArchiveStack(entries: readonly ArchiveEntry[]) {
     if (pendingIdRef.current === id) pendingIdRef.current = null;
   }, []);
 
+  useEffect(() => {
+    if (paused || cycleEntries.length <= 1 || prefersReducedMotion()) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'hidden' || switchingRef.current) return;
+      const idx = cycleEntries.findIndex((e) => e.id === activeIdRef.current);
+      const next = cycleEntries[(idx + 1 + cycleEntries.length) % cycleEntries.length];
+      if (next) selectCategory(next.id);
+    }, TIMING.autoCycle);
+    return () => window.clearInterval(id);
+  }, [cycleEntries, paused, selectCategory]);
+
   return {
     slots,
     activeId,
@@ -250,30 +259,32 @@ export function useArchiveStack(entries: readonly ArchiveEntry[]) {
     captionEntry: entryMap.get(captionId) ?? entries[0],
     captionSwitching,
     entryMap,
+    cycleEntries,
     selectCategory,
     hoverSelect,
     abandonHover,
   };
 }
 
+export type ArchiveStackState = ReturnType<typeof useArchiveStack>;
+
 export interface HomeArchiveStageProps {
   entries: readonly ArchiveEntry[];
-  entryMap: Map<string, ArchiveEntry>;
-  slots: readonly RingSlot[];
-  activeEntry: ArchiveEntry;
-  captionEntry: ArchiveEntry;
-  captionSwitching: boolean;
+  stack: ArchiveStackState;
 }
 
-/** 首页左侧 3D 磨砂 PP 档案叠堆舞台（几何自适配 + 桌面端指针视差 + 状态胶囊）。 */
-export function HomeArchiveStage({
-  entries,
-  entryMap,
-  slots,
-  activeEntry,
-  captionEntry,
-  captionSwitching,
-}: HomeArchiveStageProps) {
+/** 首页左侧 3D 磨砂 PP 档案叠堆舞台（几何自适配 + 桌面端指针视差 + 状态胶囊与轮播指示）。 */
+export function HomeArchiveStage({ entries, stack }: HomeArchiveStageProps) {
+  const {
+    entryMap,
+    slots,
+    activeId,
+    activeEntry,
+    captionEntry,
+    captionSwitching,
+    cycleEntries,
+    selectCategory,
+  } = stack;
   const stageRef = useRef<HTMLDivElement>(null);
   const stackStageRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLSpanElement>(null);
@@ -307,12 +318,8 @@ export function HomeArchiveStage({
       }, 80);
     };
     window.addEventListener('resize', onResize);
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(apply);
-      ro.observe(el);
-    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
     return () => {
       window.removeEventListener('resize', onResize);
       if (resizeTimer !== null) window.clearTimeout(resizeTimer);
@@ -356,11 +363,12 @@ export function HomeArchiveStage({
     tiltRafRef.current = window.requestAnimationFrame(tick);
   }, []);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (tiltRafRef.current) window.cancelAnimationFrame(tiltRafRef.current);
-    };
-  }, []);
+    },
+    [],
+  );
 
   const onPointerMove = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -416,7 +424,7 @@ export function HomeArchiveStage({
         </span>
         <Link
           to={activeEntry.href}
-          className={styles.stackHit}
+          className="absolute z-[90] cursor-pointer rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--signal)]"
           style={{
             left: `${hitRect.left}px`,
             top: `${hitRect.top}px`,
@@ -433,7 +441,10 @@ export function HomeArchiveStage({
         }
         aria-live="polite"
       >
-        <i className={styles.stageDot} aria-hidden="true" />
+        <i
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--signal)] shadow-[0_0_0_3px_var(--signal-soft)]"
+          aria-hidden="true"
+        />
         <span>
           <strong>{captionEntry.label}</strong>
           {' · '}
@@ -441,6 +452,35 @@ export function HomeArchiveStage({
           {captionEntry.count > 0 ? ` · 共 ${captionEntry.count} 件` : ''}
         </span>
       </p>
+
+      {cycleEntries.length > 1 ? (
+        <div
+          className="mt-0.5 inline-flex items-center justify-center gap-0.5"
+          role="group"
+          aria-label="档案栈快速切换"
+        >
+          {cycleEntries.map((entry) => {
+            const isActive = activeId === entry.id;
+            return (
+              <Button
+                key={entry.id}
+                inline
+                className={styles.stageDotBtn}
+                aria-label={`切换到 ${entry.label}`}
+                aria-pressed={isActive}
+                onClick={() => selectCategory(entry.id)}
+              >
+                <span
+                  className={
+                    styles.stageDotPill + (isActive ? ' ' + styles.stageDotPillActive : '')
+                  }
+                  aria-hidden="true"
+                />
+              </Button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }

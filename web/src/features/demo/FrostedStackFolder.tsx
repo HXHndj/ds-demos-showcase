@@ -86,7 +86,6 @@ export function FrostedStackFolder({
       />
 
       <span className="folder-papers">
-        <span className="paper-sheet sheet-back paper-float" aria-hidden="true" />
         <span className="paper-sheet sheet-main paper-float">
           {item.coverUrl ? (
             <>
