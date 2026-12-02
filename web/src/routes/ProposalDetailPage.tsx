@@ -5,6 +5,8 @@ import { Button, EmptyState, ErrorState, Skeleton, Textarea } from '@/components
 import { Page } from '@/components/layout/page';
 import { getAdminProposal, reviewEntity } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
+import styles from './workspace-pages.module.css';
+import admin from './admin-pages.module.css';
 
 /**
  * 提案详情（#433）。
@@ -162,64 +164,66 @@ export function ProposalDetailPage() {
         formatAt(data.createdAt)
       }
     >
-      <h2 className="mt-6 text-lg font-semibold text-gray-900">内容</h2>
-      <pre className="mt-2 overflow-x-auto rounded border border-gray-200 bg-gray-50 p-3 text-xs">
+      <h2 className="mt-6 text-lg font-semibold text-[var(--ink-1)]">内容</h2>
+      <pre className={`${admin.payloadPre} mt-2`}>
         {JSON.stringify(data.payload ?? {}, null, 2)}
       </pre>
 
       {data.status === 'rejected' ? (
-        <p className="mt-4 text-sm text-gray-700">
+        <p className={`${styles.rowNote} mt-4`}>
           驳回原因：{data.rejectReason || '管理员未填写理由'}
         </p>
       ) : null}
 
       {pending ? (
-        <section className="mt-6 space-y-3 rounded-lg border border-gray-200 p-4">
-          <h2 className="text-lg font-semibold text-gray-900">裁决</h2>
-          <label className="block text-sm">
-            <span className="text-gray-500">驳回原因（可选）</span>
-            <Textarea
-              className="mt-1"
-              rows={2}
-              maxLength={REASON_MAX}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              danger
-              disabled={reject.isPending}
-              onClick={() => reject.mutate()}
-            >
-              驳回
-            </Button>
-            {APPROVABLE_KINDS.includes(data.kind) ? (
+        <section className={styles.sheetTabbed}>
+          <h2 className={styles.sheetEar}>裁决</h2>
+          <div className={`${styles.sheetBody} flex flex-col gap-4`}>
+            <label className="block text-sm">
+              <span className="text-[var(--ink-3)]">驳回原因（可选）</span>
+              <Textarea
+                className="mt-1"
+                rows={2}
+                maxLength={REASON_MAX}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                primary
-                disabled={approve.isPending}
-                onClick={() => approve.mutate()}
+                danger
+                disabled={reject.isPending}
+                onClick={() => reject.mutate()}
               >
-                通过
+                驳回
               </Button>
-            ) : (
-              <span className="text-sm text-gray-500">通过（执行器未接入）</span>
-            )}
-          </div>
-          <p className="text-xs text-gray-500">
-            {data.kind === 'new_model'
-              ? '通过后将建出候选模型（批准 ≠ 可用，仍需在模型治理中确认启用）；若提案附带上游条目，将当场完成认领。'
-              : APPROVABLE_KINDS.includes(data.kind)
-                ? '通过会写对应的正式表（已存在则复用），并把提案置为已通过。'
-                : '这个 kind 的执行器还没接入；驳回只改提案状态并写审计。'}
-          </p>
-          {error ? (
-            <p role="alert" className="text-sm text-red-600">
-              {error}
+              {APPROVABLE_KINDS.includes(data.kind) ? (
+                <Button
+                  type="button"
+                  primary
+                  disabled={approve.isPending}
+                  onClick={() => approve.mutate()}
+                >
+                  通过
+                </Button>
+              ) : (
+                <span className="text-sm text-[var(--ink-3)]">通过（执行器未接入）</span>
+              )}
+            </div>
+            <p className="text-xs text-[var(--ink-4)]">
+              {data.kind === 'new_model'
+                ? '通过后将建出候选模型（批准 ≠ 可用，仍需在模型治理中确认启用）；若提案附带上游条目，将当场完成认领。'
+                : APPROVABLE_KINDS.includes(data.kind)
+                  ? '通过会写对应的正式表（已存在则复用），并把提案置为已通过。'
+                  : '这个 kind 的执行器还没接入；驳回只改提案状态并写审计。'}
             </p>
-          ) : null}
+            {error ? (
+              <p role="alert" className={styles.fieldError}>
+                {error}
+              </p>
+            ) : null}
+          </div>
         </section>
       ) : null}
     </Page>

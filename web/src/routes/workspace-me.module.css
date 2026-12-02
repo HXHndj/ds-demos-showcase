@@ -1,0 +1,155 @@
+/* ==========================================================================
+   个人区专属配方（me-admin 批次：通知列表与档案夹卡片）
+   共享配方在 workspace-pages.module.css；本文件只放个人区专属外观。
+   颜色/底/边/字体只取令牌；间距/布局/定位用 Tailwind 工具类，module 不写 margin。
+   ========================================================================== */
+
+/* ---------- 通知列表 ----------
+   未读：暖色纸底 + 青绿圆点（青绿只给当前、在线与未读）；已读：白面板 + 细线。 */
+
+.noticeItem {
+  padding: var(--sp-4);
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.noticeItemUnread {
+  border-color: var(--paper-line-strong);
+  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--cream-1) 100%);
+}
+
+.noticeDot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.noticeTitle {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.noticeMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+}
+
+/* ---------- 档案夹卡片 ----------
+   层次：背板（夹体渐变）→ 夹口纸页（空白纸，错开 6px）→ 前盖压住纸页下沿。
+   纸页比容器高出 16px：下段探进前盖，由后出现的前盖（同为 positioned）盖住。 */
+
+.folderGrid {
+  /* 仓库没有 preflight：清掉 UA 的列表样式与 margin-block，上边距由页面 mt-* 负责 */
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .folderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.folderCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--pp-line);
+  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
+  background: linear-gradient(160deg, var(--pp-hi) 0%, var(--pp-face) 52%, var(--pp-lo) 100%);
+  box-shadow: var(--shadow-folder);
+  color: var(--ink-1);
+  text-decoration: none;
+}
+
+.folderTab {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 13px;
+  border: 1px solid var(--pp-line);
+  border-bottom: 0;
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
+  box-shadow: inset 1px 1px 0 var(--pp-edge);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.folderSheets {
+  position: relative;
+}
+
+.folderSheet {
+  position: absolute;
+  top: 0;
+  width: 62%;
+  height: 44px;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.folderSheet:nth-child(1) {
+  left: 0;
+}
+
+.folderSheet:nth-child(2) {
+  left: 6px;
+}
+
+.folderSheet:nth-child(3) {
+  left: 12px;
+}
+
+.folderCover {
+  position: relative;
+  padding: var(--sp-4);
+  border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px);
+  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
+  box-shadow: inset 0 1px 0 var(--pp-edge);
+}
+
+.folderName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+}
+
+.folderDesc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.folderFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
