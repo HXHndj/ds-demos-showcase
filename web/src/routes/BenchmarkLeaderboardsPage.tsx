@@ -12,6 +12,8 @@ import {
   type BoardEntry,
   type Freshness,
 } from '@/content/benchmark-leaderboards';
+import models from './models-benchmarks.module.css';
+import bench from './benchmarks-pages.module.css';
 
 /**
  * 排行榜（`/benchmarks/leaderboards`）。
@@ -24,6 +26,9 @@ import {
  * - 预览取每个模型在该榜的最高分，不跨榜比较。
  * - 卡片外链到 Epoch 原榜；站内单榜详情要等导入后才有 slug。
  */
+
+/** PageSection 同口径的 h2（18px/600）。 */
+const SECTION_H2 = 'm-0 text-lg font-semibold leading-snug tracking-[0.01em] text-[var(--ink-1)]';
 
 const EPOCH_URL = 'https://epoch.ai/benchmarks';
 
@@ -86,33 +91,30 @@ function BoardCard({
       href={EPOCH_URL}
       target="_blank"
       rel="noreferrer noopener"
-      className={
-        'flex flex-col rounded-lg border border-gray-200 bg-white p-4 text-gray-900 no-underline transition-colors hover:border-gray-400 ' +
-        (compact ? 'gap-2' : 'gap-3')
-      }
+      className={bench.boardCard + (compact ? ' ' + bench.boardCardCompact : '')}
     >
-      <h3 className="m-0 text-sm font-semibold">{board.name}</h3>
-      <p className="m-0 text-xs text-gray-600">{board.description}</p>
+      <h3 className={bench.boardName + ' m-0'}>{board.name}</h3>
+      <p className={bench.boardDesc + ' m-0'}>{board.description}</p>
       <div className="flex flex-col gap-1" aria-hidden="true">
         {rows.map((entry) => (
-          <div key={entry.model} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2">
-            <span className="truncate text-xs text-gray-500">{entry.model}</span>
-            <span className="h-1.5 overflow-hidden rounded bg-gray-100">
+          <div key={entry.model} className={bench.boardRow}>
+            <span className={bench.boardModel}>{entry.model}</span>
+            <span className={bench.boardTrack}>
               <span
-                className="block h-full rounded bg-gray-500/60"
+                className={bench.boardFill}
                 style={{ width: Math.max(2, (entry.value / max) * 100) + '%' }}
               />
             </span>
-            <span className="text-right text-xs tabular-nums text-gray-500">{entry.value}</span>
+            <span className={bench.boardValue}>{entry.value}</span>
           </div>
         ))}
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-2 text-xs text-gray-500">
+      <div className={bench.boardFoot + ' mt-auto flex items-center justify-between gap-2'}>
         <span>
           {board.models} 个模型
           {board.latest ? ' · 最新 ' + board.latest.slice(0, 7) : ''}
         </span>
-        <span className="text-gray-700">原榜 →</span>
+        <span className="text-[var(--ink-3)]">原榜 →</span>
       </div>
     </a>
   );
@@ -155,7 +157,7 @@ export function BenchmarkLeaderboardsPage() {
   return (
     <Page title={benchmarkLeaderboards.title} description={benchmarkLeaderboards.intro}>
       <div className="mt-6 flex flex-col gap-8">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className={models.panel + ' ' + models.toolbar}>
           <div className="min-w-[16rem] flex-1">
             <Input
               fullWidth
@@ -192,20 +194,20 @@ export function BenchmarkLeaderboardsPage() {
           />
         </div>
 
-        <p className="m-0 text-xs text-gray-500">
+        <p className={models.mono + ' ' + models.muted + ' m-0 text-xs'}>
           {shown} / {benchmarkLeaderboards.boards.length} 张榜 · 默认只看近 6 个月有数据的榜
         </p>
 
         {sections.length === 0 ? (
-          <p className="m-0 text-sm text-gray-600">
+          <p className="m-0 text-sm text-[var(--ink-2)]">
             没有匹配的榜，换个关键词、类别或「全部（含旧榜）」试试。
           </p>
         ) : (
           sections.map((section) => (
             <section key={section.key}>
-              <h2 className="m-0 text-base font-semibold text-gray-900">
+              <h2 className={SECTION_H2}>
                 {section.label}
-                <span className="ml-2 text-sm font-normal text-gray-500">
+                <span className={models.mono + ' ml-2 text-sm font-normal text-[var(--ink-4)]'}>
                   {section.boards.length}
                 </span>
               </h2>
@@ -230,13 +232,13 @@ export function BenchmarkLeaderboardsPage() {
           ))
         )}
 
-        <p className="m-0 text-xs text-gray-500">
+        <p className={models.mono + ' ' + models.muted + ' m-0 text-xs'}>
           数据：{benchmarkLeaderboards.source} · 内容更新 {benchmarkLeaderboards.updatedAt}
           。预览取每个模型在该榜的最高分，不跨榜比较。
         </p>
 
         <p className="m-0 text-sm">
-          <Link to="/benchmarks" className="underline-offset-2 hover:underline">
+          <Link to="/benchmarks" className={models.textLink}>
             回基准目录
           </Link>
         </p>

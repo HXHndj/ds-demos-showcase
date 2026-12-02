@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, EmptyState, ErrorState, Input, Pagination, Skeleton } from '@/components/ui';
 import { Page } from '@/components/layout/page';
 import { listModels, type Model } from '@/api';
+import styles from './models-benchmarks.module.css';
 
 const PAGE_SIZE = 50;
 
@@ -58,9 +59,12 @@ export function ModelsPage() {
 
   return (
     <Page title="模型目录" description="站内登记的模型档案：厂商、状态与引用它的作品。按名字排序。">
-      <form className="mt-6 flex max-w-xl items-end gap-2" onSubmit={submit} role="search">
-        <label className="flex flex-1 flex-col gap-1 text-sm">
-          关键词
+      <form
+        className={styles.panel + ' ' + styles.toolbar + ' mt-6'}
+        onSubmit={submit}
+        role="search"
+      >
+        <div className="min-w-[16rem] flex-1">
           <Input
             fullWidth
             type="search"
@@ -70,7 +74,7 @@ export function ModelsPage() {
             maxLength={100}
             aria-label="搜索模型"
           />
-        </label>
+        </div>
         <Button type="submit" primary>
           搜索
         </Button>
@@ -115,25 +119,19 @@ export function ModelsPage() {
 
       {visible.length > 0 ? (
         <>
-          <ul className="mt-6 list-none divide-y divide-gray-200 border-y border-gray-200 p-0">
+          <ul className={styles.modelList + ' m-0 mt-6 list-none p-0'}>
             {visible.map((model) => (
-              <li
-                key={model.slug}
-                className="flex flex-wrap items-center justify-between gap-2 py-3"
-              >
+              <li key={model.slug} className={styles.modelRow}>
                 <div className="min-w-0">
-                  <Link
-                    className="font-medium text-gray-900 underline-offset-2 hover:underline"
-                    to={'/models/' + model.slug}
-                  >
+                  <Link className={styles.modelName} to={'/models/' + model.slug}>
                     {model.name}
                   </Link>
-                  <p className="m-0 mt-0.5 text-xs text-gray-500">
-                    {model.vendor || '厂商未标注'} · {model.slug}
+                  <p className={styles.modelMeta + ' m-0 mt-0.5'}>
+                    {(model.vendor || '厂商未标注') + ' · ' + model.slug}
                   </p>
                 </div>
                 <Link
-                  className="text-sm underline"
+                  className={styles.textLink}
                   to={'/demos?model=' + encodeURIComponent(model.slug)}
                 >
                   相关作品
@@ -142,7 +140,9 @@ export function ModelsPage() {
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-sm text-gray-500">共 {filtered.length} 个模型</span>
+            <span className={styles.mono + ' ' + styles.muted + ' text-sm'}>
+              共 {filtered.length} 个模型
+            </span>
             <Pagination
               page={current}
               pageCount={pageCount}
