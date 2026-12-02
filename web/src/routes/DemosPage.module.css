@@ -1,0 +1,299 @@
+/* ==========================================================================
+   作品库 · 方案 C「轻实验标本展台」页面级排版
+   画布底纹与作品卡本体在 styles/base.css、styles/folder.css；本文件管页头精修、
+   无框单基线工具条、透明筛选折叠区、3×2 标本墙网格与底栏。
+   ========================================================================== */
+
+:global(body[data-view='demos'] .pp-page-header) {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-1);
+}
+
+:global(body[data-view='demos'] .pp-page-title) {
+  font-family: var(--font-ui);
+  font-size: clamp(32px, 3.2vw, 42px);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: 0.06em;
+}
+
+.headerMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+/* 推荐条槽位：未渲染时为空，不留多余空白 */
+.recSlot:not(:empty) {
+  margin-top: 18px;
+}
+
+/* ---------- 无框单基线工具条：左侧形态胶囊 + 右侧排序与搜索 ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 16px 0 6px;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 3px 4px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
+}
+
+.segmented::-webkit-scrollbar {
+  display: none;
+}
+
+.toolbar .segmented .segmentedBtn {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.toolbar .segmented .segmentedBtn:hover:not(:disabled) {
+  background: rgba(28, 26, 23, 0.055);
+  color: var(--ink-1);
+  text-decoration: none;
+}
+
+.toolbar .segmented .segmentedBtn[aria-pressed='true'],
+.toolbar .segmented .segmentedBtn[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--pill-ink);
+  color: var(--ink-inverse);
+  text-decoration: none;
+}
+
+.segmentedCount {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+}
+
+.toolbar .segmented .segmentedBtn[aria-pressed='true'] .segmentedCount {
+  color: inherit;
+  opacity: 0.78;
+}
+
+.toolbarEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sortWrap {
+  width: auto;
+  min-width: 124px;
+}
+
+.sortWrap select {
+  height: 36px;
+  border-color: var(--line-1);
+  background-color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-small);
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.searchInputWrap {
+  flex: 1 1 auto;
+  min-width: 150px;
+}
+
+.searchForm .searchInput {
+  height: 36px;
+  border-color: var(--line-1);
+  background-color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-small);
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbarEnd {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .searchForm {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* ---------- 无框已选筛选条 ---------- */
+.activeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-1);
+}
+
+.activeLabel {
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+/* ---------- 透明多维筛选折叠区 ---------- */
+.collapse {
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+}
+
+.collapseSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--ink-4);
+  user-select: none;
+  transition: color var(--dur-fast) ease;
+}
+
+.collapseSummary:hover {
+  color: var(--ink-2);
+}
+
+.collapseSummary::-webkit-details-marker {
+  display: none;
+}
+
+.collapseChevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--ink-4);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.collapse[open] > .collapseSummary .collapseChevron {
+  transform: rotate(90deg);
+}
+
+.collapseBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 2px 16px;
+  border-bottom: 1px solid var(--line-1);
+}
+
+.collapseDim {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collapseDimLabel {
+  margin: 0;
+  color: var(--ink-4);
+}
+
+.checkGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* ---------- 3×2 标本墙网格 ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 28px;
+  }
+}
+
+.stateWrap {
+  margin-top: 20px;
+}
+
+/* ---------- 底栏：计数 + 分页 ---------- */
+.resultBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-1);
+}
+
+@media (min-width: 640px) {
+  .resultBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.resultCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink-4);
+  white-space: nowrap;
+}

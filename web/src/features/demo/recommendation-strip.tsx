@@ -30,11 +30,13 @@ export function RecommendationStrip() {
   if (query.isError || items.length === 0) return null;
 
   return (
-    <section className={shared.rec + ' mb-6'} aria-labelledby="recommendation-heading">
-      <h2 id="recommendation-heading" className={shared.recTitle}>
-        为你推荐
-      </h2>
-      <ul className={shared.recList + ' mt-2'}>
+    <section className={shared.rec} aria-labelledby="recommendation-heading">
+      <div className={shared.recHead}>
+        <h2 id="recommendation-heading" className={shared.recTitle}>
+          为你推荐
+        </h2>
+      </div>
+      <ul className={shared.recList}>
         {items.map((item) => (
           <li key={item.slug}>
             <Link to={`/demos/${item.slug}`} className={shared.recCard}>

@@ -40,9 +40,28 @@
   color: var(--ink-4);
 }
 
-/* ---------- 档案夹卡片 ----------
-   层次：背板（夹体渐变）→ 夹口纸页（空白纸，错开 6px）→ 前盖压住纸页下沿。
-   纸页比容器高出 16px：下段探进前盖，由后出现的前盖（同为 positioned）盖住。 */
+/* ---------- 新建收藏夹：轻量单行输入条 ---------- */
+
+.createBar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 520px;
+}
+
+.createInputWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.createInput {
+  height: 36px;
+  border-color: var(--line-1);
+  background-color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---------- 收藏夹网格与「一夹多页」磨砂 PP 档案袋（方案 A） ----------
+   层次：背扇内页纸（0–3 张，悬停散开抬起）→ 贴地柔影 → 半透明磨砂 PP 前袋（SVG 一体轮廓）。 */
 
 .folderGrid {
   /* 仓库没有 preflight：清掉 UA 的列表样式与 margin-block，上边距由页面 mt-* 负责 */
@@ -51,105 +70,358 @@
   list-style: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-4);
+  gap: 32px 20px;
 }
 
 @media (min-width: 640px) {
   .folderGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 24px;
   }
 }
 
-.folderCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+@media (min-width: 1024px) {
+  .folderGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 42px 28px;
+  }
+}
+
+.collectionCard {
+  display: block;
   min-width: 0;
-  border: 1px solid var(--pp-line);
-  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
-  background: linear-gradient(160deg, var(--pp-hi) 0%, var(--pp-face) 52%, var(--pp-lo) 100%);
-  box-shadow: var(--shadow-folder);
   color: var(--ink-1);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.folderTab {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 13px;
-  border: 1px solid var(--pp-line);
-  border-bottom: 0;
-  border-radius: 11px 11px 0 0;
-  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
-  box-shadow: inset 1px 1px 0 var(--pp-edge);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
-  white-space: nowrap;
+.collectionCard:focus-visible {
+  outline-offset: 8px;
+  border-radius: 8px;
 }
 
-.folderSheets {
+.collectionStage {
   position: relative;
+  display: block;
+  aspect-ratio: 372 / 300;
 }
 
-.folderSheet {
+/* 内页：上沿探出夹口约 25–30px，扇面重心偏耳签右侧，避免在耳签背后露出杂边 */
+.collectionFans {
   position: absolute;
-  top: 0;
-  width: 62%;
-  height: 44px;
+  left: 12%;
+  right: 7%;
+  top: 4.5%;
+  height: 78%;
+  z-index: 1;
+  display: block;
+}
+
+.collectionFan {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
   border: 1px solid var(--paper-line);
-  border-radius: 6px;
-  background: var(--paper);
-  box-shadow: var(--shadow-paper);
+  border-radius: 10px;
+  background-color: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    var(--shadow-paper);
+  transform-origin: 50% 94%;
+  transition:
+    transform 0.62s var(--ease-spring),
+    box-shadow 0.4s ease;
 }
 
-.folderSheet:nth-child(1) {
+/* 顶部标本色带：探出夹口的那一段纸边清晰可读，被磨砂前袋盖住的部分柔和透色 */
+.collectionFan::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 9px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fan-stripe, rgba(146, 128, 98, 0.24));
+  pointer-events: none;
+}
+
+.collectionFan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.14) 0%, rgba(255, 250, 240, 0) 100%);
+  pointer-events: none;
+}
+
+/* 三组低饱和标本纸底纹（无封面接口时提供真实层次与磨砂透色） */
+.fanTone0 {
+  --fan-stripe: rgba(31, 138, 131, 0.34);
+  background-image:
+    radial-gradient(circle at 72% 46%, rgba(31, 138, 131, 0.22) 0%, rgba(31, 138, 131, 0) 62%),
+    linear-gradient(to right, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(160deg, #ffffff 0%, #f4f9f7 56%, #e7f1ee 100%);
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px,
+    100% 100%;
+}
+
+.fanTone1 {
+  --fan-stripe: rgba(209, 108, 66, 0.34);
+  background-image:
+    radial-gradient(circle at 28% 50%, rgba(209, 118, 64, 0.22) 0%, rgba(209, 118, 64, 0) 62%),
+    linear-gradient(to right, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(160deg, #ffffff 0%, #fcf6ee 56%, #f4e7d6 100%);
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px,
+    100% 100%;
+}
+
+.fanTone2 {
+  --fan-stripe: rgba(88, 114, 152, 0.34);
+  background-image:
+    radial-gradient(circle at 56% 42%, rgba(92, 120, 160, 0.22) 0%, rgba(92, 120, 160, 0) 62%),
+    linear-gradient(to right, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(160deg, #ffffff 0%, #f4f6fa 56%, #e8edf5 100%);
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px,
+    100% 100%;
+}
+
+.fan1 {
+  transform: rotate(-6deg) translate(-4px, 12px) scale(0.9);
+}
+
+.fan2 {
+  transform: translateY(12px) scale(0.92);
+}
+
+.fan3 {
+  transform: rotate(6deg) translate(4px, 12px) scale(0.9);
+}
+
+/* 贴地阴影独立放在前袋后方，避免在父容器上设 filter 截断 backdrop-filter 采样 */
+.collectionShadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 0;
+  z-index: 1;
+  height: 70%;
+  border-radius: 17px;
+  box-shadow:
+    0 1px 2px rgba(84, 66, 40, 0.1),
+    0 12px 22px -4px rgba(84, 66, 40, 0.18);
+  pointer-events: none;
+}
+
+.collectionFolderWrap {
+  position: absolute;
   left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: block;
+  height: 86%;
 }
 
-.folderSheet:nth-child(2) {
-  left: 6px;
+.collectionFolder {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.22);
+  backdrop-filter: blur(var(--frost-blur)) saturate(1.22);
 }
 
-.folderSheet:nth-child(3) {
-  left: 12px;
+/* 前袋半透明磨砂：静止时就能透过前袋看到内页色块；下沿更实，保障夹名可读 */
+.collectionFolder :global(.fmat) {
+  background: linear-gradient(
+    160deg,
+    rgba(254, 253, 249, 0.44) 0%,
+    rgba(245, 241, 231, 0.24) 52%,
+    rgba(236, 229, 214, 0.66) 100%
+  );
 }
 
-.folderCover {
-  position: relative;
-  padding: var(--sp-4);
-  border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px);
+.collectionFolder :global(.fmat)::before {
+  opacity: 0.45;
+}
+
+/* 下沿柔和米白垫底，压住背后彩页让衬线夹名安静清晰 */
+.collectionFolder::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 58%;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 241, 231, 0) 0%,
+    rgba(245, 241, 231, 0.62) 44%,
+    rgba(236, 229, 214, 0.88) 100%
+  );
+  pointer-events: none;
+}
+
+/* 耳签是背板实心部分，与下方前袋无接缝；宽高跟随 FolderShell 计算出的 --tab-* */
+.collectionTabMat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tab-w, 42%);
+  height: var(--tab-h, 30px);
   background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
-  box-shadow: inset 0 1px 0 var(--pp-edge);
 }
 
-.folderName {
+/* 空夹：没有内页时露出一道内凹夹口与受光切边 */
+.collectionMouth {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--tab-h, 30px) + 6px);
+  height: 30px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(120, 98, 66, 0.18) 0%,
+    rgba(120, 98, 66, 0.05) 60%,
+    rgba(120, 98, 66, 0.14) 100%
+  );
+  box-shadow: inset 0 2px 5px rgba(84, 66, 40, 0.16);
+}
+
+.collectionMouth::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: 100%;
+  height: 1px;
+  background: rgba(255, 253, 247, 0.72);
+  box-shadow: 0 -3px 6px -2px rgba(84, 66, 40, 0.12);
+}
+
+.collectionFront {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 14%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.collectionNameRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.collectionName {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-serif);
-  font-size: var(--fs-h3);
+  font-size: clamp(20px, 1.6vw, 24px);
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
   color: var(--ink-1);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-.folderDesc {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-small);
+.collectionDefaultTag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--cream-edge);
+  border-radius: var(--r-pill);
+  background: rgba(255, 254, 250, 0.72);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--ink-3);
 }
 
-.folderFoot {
+.collectionDesc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.collectionFoot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.collectionVis {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.collectionVisDot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.collectionVisPublic .collectionVisDot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.collectionCount {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+}
+
+/* 悬停：内页从夹口散开抬起，档案袋本身稳住不动 */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .collectionCard:hover .fan1 {
+    transform: rotate(-12deg) translate(-22px, -28px) scale(0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      var(--shadow-paper-lift);
+  }
+
+  .collectionCard:hover .fan2 {
+    transform: translateY(-34px) scale(0.95);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      var(--shadow-paper-lift);
+  }
+
+  .collectionCard:hover .fan3 {
+    transform: rotate(12deg) translate(22px, -28px) scale(0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      var(--shadow-paper-lift);
+  }
 }

@@ -320,19 +320,28 @@
   border-color: var(--line-3);
 }
 
-/* ---------- 为你推荐：作品库顶部一排小卡（横向滑动） ---------- */
+/* ---------- 为你推荐：作品库顶部一排小卡（轻透磨砂条，横向滑动） ---------- */
 .rec {
-  padding: var(--sp-4);
+  padding: 12px 14px;
   border: 1px solid var(--line-1);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.84), rgba(248, 244, 236, 0.62));
+}
+
+.recHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 10px;
 }
 
 .recTitle {
   margin: 0;
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
   font-weight: 600;
-  color: var(--ink-1);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
 }
 
 .recList {
@@ -345,6 +354,7 @@
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: 12px;
   scrollbar-width: none;
 }
 
@@ -364,17 +374,23 @@
   padding: 8px;
   border: 1px solid var(--line-1);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.88);
   color: var(--ink-1);
   text-decoration: none;
   transition:
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) ease,
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease;
 }
 
-.recCard:hover {
-  background: var(--cream-1);
-  border-color: var(--line-3);
+@media (hover: hover) {
+  .recCard:hover {
+    transform: translateY(-2px);
+    background: var(--surface);
+    border-color: var(--line-2);
+    box-shadow: var(--shadow-card);
+  }
 }
 
 .recBody {
