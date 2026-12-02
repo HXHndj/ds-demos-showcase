@@ -211,9 +211,19 @@ export function FolderShell({
     measure();
 
     if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => measure());
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [preset, tabLabel, tabAside, fixedTabWidth, tabMax, hostRef]);
 
   const vars: CSSProperties = {

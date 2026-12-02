@@ -391,7 +391,7 @@ export function HomeArchiveStage({
   return (
     <div
       ref={stageRef}
-      className="relative order-1 flex min-w-0 flex-col items-center justify-center gap-1.5"
+      className="relative flex min-w-0 flex-col items-center justify-center gap-1.5"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
