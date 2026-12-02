@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { listRecommendations } from '@/api';
+import shared from '@/routes/public-pages.module.css';
 
 /**
  * 「为你推荐」条。
@@ -29,23 +30,27 @@ export function RecommendationStrip() {
   if (query.isError || items.length === 0) return null;
 
   return (
-    <section className="mb-6" aria-labelledby="recommendation-heading">
-      <h2 id="recommendation-heading" className="mb-2 text-sm font-semibold text-gray-700">
+    <section className={shared.rec + ' mb-6'} aria-labelledby="recommendation-heading">
+      <h2 id="recommendation-heading" className={shared.recTitle}>
         为你推荐
       </h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={shared.recList + ' mt-2'}>
         {items.map((item) => (
           <li key={item.slug}>
-            <Link
-              to={`/demos/${item.slug}`}
-              className="block rounded-lg border border-gray-200 px-3 py-2 text-sm hover:border-gray-400"
-            >
-              <span className="font-medium">{item.title}</span>
-              {item.classifications.length > 0 ? (
-                <span className="mt-1 block text-xs text-gray-500">
-                  {item.classifications.map((c) => c.label).join(' · ')}
+            <Link to={`/demos/${item.slug}`} className={shared.recCard}>
+              {item.coverUrl ? (
+                <span className={shared.thumbSm}>
+                  <img src={item.coverUrl} alt="" decoding="async" />
                 </span>
               ) : null}
+              <span className={shared.recBody}>
+                <span className={shared.recName}>{item.title}</span>
+                {item.classifications.length > 0 ? (
+                  <span className={shared.recMeta}>
+                    {item.classifications.map((c) => c.label).join(' · ')}
+                  </span>
+                ) : null}
+              </span>
             </Link>
           </li>
         ))}

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   作者页 · 「作者档案」附页上的釉面徽章与纸身内部
+   附页三件套（sheetTabbed / sheetEar / sheetBody）在 public-pages.module.css。
+   设计文档 §5「作者页·档案纸」：釉面徽章别在纸的右上沿上
+   （原型 07-pages-public.css:344-355：right 26px，纸的上沿在题签区下，
+   徽章 56px 高一半在纸沿上、一半在纸里）。
+   ========================================================================== */
+
+/* 本页附页的纸上沿在 27px（sheetTabbed 的 padding-top）：top = 27 - 28 = -1px，
+   徽章正好半在纸沿上、半在纸里 */
+.authorBadge {
+  position: absolute;
+  right: 26px;
+  top: -1px;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow-pin);
+}
+
+.authorBadgeEmpty {
+  position: absolute;
+  right: 26px;
+  top: -1px;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: var(--cream-2);
+  box-shadow: var(--shadow-pin);
+}
+
+/* 纸身右侧给徽章让位（原型 .filed--author .filed__body 的 padding-right:104px） */
+.authorBody {
+  padding-right: 104px;
+}
+
+.authorHandle {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--ink-4);
+}
+
+.authorMeta {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.authorBio {
+  max-width: 60ch;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+  white-space: pre-line;
+}

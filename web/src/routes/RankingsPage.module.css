@@ -1,0 +1,90 @@
+/* ==========================================================================
+   排行榜 · 素列表：名次列、主列、数值列
+   前三名的名次是素列表里唯一的一处强调（拉丁展示字体 + 青绿短线），
+   其余名次照旧是等宽小字（原型 07-pages-public.css:63-174）。
+   ========================================================================== */
+
+.rankList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-2);
+}
+
+.rankRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line-1);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.rankRow:hover {
+  background: rgba(28, 26, 23, 0.025);
+}
+
+.rankNo {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-4);
+}
+
+.rankRowIsTop .rankNo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--signal-ink);
+}
+
+.rankRowIsTop .rankNo::after {
+  content: '';
+  width: 16px;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: var(--signal);
+}
+
+.rankMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rankTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.rankTags {
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  color: var(--ink-4);
+}
+
+.rankValue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+  white-space: nowrap;
+}

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Button, EmptyState, ErrorState, Pagination, Select, Skeleton } from '@/components/ui';
 import { Page } from '@/components/layout/page';
+import { DemoCard } from '@/features/demo/demo-card';
 import {
   listClassifications,
   listDemos,
@@ -9,6 +10,7 @@ import {
   type ClassificationCatalog,
   type ListDemosParams,
 } from '@/api';
+import shared from './public-pages.module.css';
 
 /**
  * 分类取值页（#456）：/classifications/:dimension/:slug。
@@ -157,7 +159,7 @@ export function ClassificationPage() {
             title="这个分类不存在"
             description="可能是分类被合并或改名了。去作品库用筛选器找找看。"
             action={
-              <Link className="text-sm underline" to="/demos">
+              <Link className={shared.textLink} to="/demos">
                 去作品库
               </Link>
             }
@@ -182,12 +184,12 @@ export function ClassificationPage() {
       description={'共 ' + total + ' 个作品'}
     >
       {value.description ? (
-        <p className="mt-2 max-w-2xl text-sm text-gray-600">{value.description}</p>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--ink-3)]">{value.description}</p>
       ) : null}
 
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-sm text-gray-500">筛选与作品库同源</span>
-        <div className="w-32">
+      <div className={shared.panel + ' ' + shared.toolbar + ' mt-4'}>
+        <span className="text-sm text-[var(--ink-3)]">筛选与作品库同源</span>
+        <div className="ml-auto w-32">
           <Select
             ariaLabel="排序"
             value={sort === 'hot' ? 'hot' : 'latest'}
@@ -198,12 +200,12 @@ export function ClassificationPage() {
       </div>
 
       {catalog.isError && catalogData ? (
-        <p role="alert" className="mt-4 text-sm text-red-600">
-          分类目录刷新失败，下面的内容仍可阅读。
-          <Button type="button" className="ml-2" onClick={() => void catalog.refetch()}>
+        <div role="alert" className={shared.banner + ' ' + shared.bannerWarn + ' mt-4'}>
+          <span>分类目录刷新失败，下面的内容仍可阅读。</span>
+          <Button type="button" onClick={() => void catalog.refetch()}>
             重试
           </Button>
-        </p>
+        </div>
       ) : null}
 
       {demos.isError ? (
@@ -231,7 +233,7 @@ export function ClassificationPage() {
               description={'共 ' + demos.data.total + ' 个作品，这个页码已经越界。'}
               action={
                 <Link
-                  className="text-sm underline"
+                  className={shared.textLink}
                   to={
                     '/classifications/' +
                     dimension +
@@ -255,33 +257,18 @@ export function ClassificationPage() {
 
       {demos.data && demos.data.items.length > 0 ? (
         <>
-          <ul className="mt-6 m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 m-0 grid list-none grid-cols-1 gap-x-4 gap-y-7 p-0 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
             {demos.data.items.map((demo) => (
               <li key={demo.slug}>
-                <Link
-                  to={'/demos/' + demo.slug}
-                  className="flex h-full flex-col rounded-xl border border-gray-200 bg-white p-4 text-inherit no-underline hover:border-gray-300"
-                >
-                  <div className="mb-3 flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-xs text-gray-400">
-                    {demo.coverUrl ? (
-                      <img src={demo.coverUrl} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      '无封面'
-                    )}
-                  </div>
-                  <h2 className="line-clamp-2 min-h-12 text-base font-medium text-gray-900">
-                    {demo.title ?? '（无标题）'}
-                  </h2>
-                  <p className="mt-auto pt-3 text-xs text-gray-500">
-                    {new Date(demo.createdAt).toLocaleDateString('zh-CN')}
-                  </p>
-                </Link>
+                <DemoCard demo={demo} />
               </li>
             ))}
           </ul>
 
           <div className="mt-4 flex items-center justify-between">
-            <span className="text-sm text-gray-500">共 {total} 个作品</span>
+            <span className={shared.mono + ' whitespace-nowrap text-sm text-[var(--ink-4)]'}>
+              共 {total} 个作品
+            </span>
             <Pagination
               page={demos.data.page}
               pageCount={Math.max(1, Math.ceil(demos.data.total / demos.data.pageSize))}
@@ -294,7 +281,7 @@ export function ClassificationPage() {
 
       {siblings.length > 0 ? (
         <section className="mt-10 space-y-2">
-          <h2 className="text-sm font-medium text-gray-600">
+          <h2 className="text-sm font-medium text-[var(--ink-3)]">
             同一{dimensionMeta.label}下的其他分类
           </h2>
           <ul className="flex list-none flex-wrap gap-2 p-0">
@@ -302,10 +289,10 @@ export function ClassificationPage() {
               <li key={item.slug}>
                 <Link
                   to={'/classifications/' + item.dimension + '/' + encodeURIComponent(item.slug)}
-                  className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700 no-underline hover:border-gray-300"
+                  className={shared.siblingPill}
                 >
                   {item.label}
-                  <span className="text-gray-400">{item.demoCount}</span>
+                  <span className={shared.mono + ' text-[var(--ink-4)]'}>{item.demoCount}</span>
                 </Link>
               </li>
             ))}

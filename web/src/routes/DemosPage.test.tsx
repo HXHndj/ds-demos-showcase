@@ -1,11 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
-import { expect, test, vi } from 'vitest';
-import { listDemos, listRecommendations } from '@/api';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { listClassifications, listDemos, listModels, listRecommendations } from '@/api';
 import { DemosPage } from './DemosPage';
 
-vi.mock('@/api', () => ({ listDemos: vi.fn(), listRecommendations: vi.fn() }));
+vi.mock('@/api', () => ({
+  listDemos: vi.fn(),
+  listRecommendations: vi.fn(),
+  listClassifications: vi.fn(),
+  listModels: vi.fn(),
+}));
 
 function emptyPage() {
   return { items: [], page: 1, pageSize: 12, total: 0 };
@@ -25,6 +30,16 @@ function renderAt(initialPath: string, recommendation: unknown = { status: 401 }
     </QueryClientProvider>,
   );
 }
+
+// 已选条件 chip 与筛选器都要读目录 / 模型目录：默认给空数据，
+// 关心它们的用例自己覆盖。
+beforeEach(() => {
+  vi.mocked(listClassifications).mockResolvedValue({
+    status: 200,
+    data: { dimensions: [], items: [] },
+  } as never);
+  vi.mocked(listModels).mockResolvedValue({ status: 200, data: { items: [] } } as never);
+});
 
 /**
  * 搜索词进 URL 查询参数。
@@ -301,4 +316,30 @@ test('访客不显示推荐条', async () => {
   // 等列表本身落定，再断言推荐条不在——否则可能在推荐请求还没回来时就断言了。
   await screen.findByText('还没有公开的作品');
   expect(screen.queryByText('为你推荐')).toBeNull();
+});
+
+/**
+ * 已选条件要「可见可清除」：筛选器收进 details 之后，勾了什么只看 summary 数不出来。
+ * chip 给出每个已选值的名字，点 × 与取消勾选同一条路径（都回第 1 页）。
+ */
+test('带筛选打开时出现 chip，移除后去掉该维度并回到第 1 页', async () => {
+  vi.mocked(listClassifications).mockResolvedValue({
+    status: 200,
+    data: {
+      dimensions: [{ dimension: 'genre', label: '形态', mode: 'fixed' }],
+      items: [{ dimension: 'genre', slug: 'game', label: '游戏', demoCount: 13 }],
+    },
+  } as never);
+  vi.mocked(listDemos).mockResolvedValue({ status: 200, data: emptyPage() } as never);
+
+  renderAt('/demos?genre=game&page=3');
+
+  // chip 的标签取目录项的 label（「游戏」），不是裸 slug。
+  fireEvent.click(await screen.findByRole('button', { name: '移除筛选 游戏' }));
+
+  await waitFor(() => {
+    expect(listDemos).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }));
+  });
+  const last = vi.mocked(listDemos).mock.calls.at(-1)?.[0] as Record<string, unknown>;
+  expect('genre' in last).toBe(false);
 });

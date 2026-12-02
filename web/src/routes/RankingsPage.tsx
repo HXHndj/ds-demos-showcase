@@ -4,6 +4,8 @@ import { Button, EmptyState, ErrorState, Select, Skeleton } from '@/components/u
 import { Page } from '@/components/layout/page';
 import { listRankings } from '@/api';
 import type { ListRankingsParams, RankingEntry } from '@/api';
+import shared from './public-pages.module.css';
+import styles from './RankingsPage.module.css';
 
 /**
  * 作品榜（SOC-013 六口径 / SOC-016 三档时间范围）。
@@ -64,27 +66,33 @@ function readRange(raw: string | null): Range {
 }
 
 function Row({ entry, board }: { entry: RankingEntry; board: Board }) {
+  // 前三名是素列表里唯一的一处强调：名次换拉丁展示字体 + 青绿短线。
+  const isTop = entry.rank <= 3;
   return (
-    <li className="flex items-start gap-3 border-b border-gray-200 py-3 last:border-b-0">
-      <span className="w-8 shrink-0 text-right text-sm font-semibold tabular-nums text-gray-500">
-        {entry.rank}
-      </span>
-      <div className="min-w-0 flex-1">
-        <Link
-          to={'/demos/' + entry.demo.slug}
-          className="font-medium text-gray-900 hover:underline"
-        >
-          {entry.demo.title ?? entry.demo.slug}
-        </Link>
-        {entry.demo.classifications?.length ? (
-          <span className="ml-2 text-xs text-gray-500">
-            {entry.demo.classifications.map((c) => c.label).join(' · ')}
+    <li
+      className={isTop ? styles.rankRow + ' ' + styles.rankRowIsTop : styles.rankRow}
+      data-rank={isTop ? 'top' : undefined}
+    >
+      <span className={styles.rankNo}>{entry.rank}</span>
+      <div className={styles.rankMain}>
+        {/* 纸片缩略图：coverUrl 为空就不渲染，不留一块占位灰底。 */}
+        {entry.demo.coverUrl ? (
+          <span className={shared.thumb}>
+            <img src={entry.demo.coverUrl} alt="" decoding="async" />
           </span>
         ) : null}
+        <div className="min-w-0 flex-1">
+          <Link to={'/demos/' + entry.demo.slug} className={styles.rankTitle}>
+            {entry.demo.title ?? entry.demo.slug}
+          </Link>
+          {entry.demo.classifications?.length ? (
+            <span className={styles.rankTags}>
+              {entry.demo.classifications.map((c) => c.label).join(' · ')}
+            </span>
+          ) : null}
+        </div>
       </div>
-      <span className="shrink-0 text-sm tabular-nums text-gray-700">
-        {formatValue(board, entry.value)}
-      </span>
+      <span className={styles.rankValue}>{formatValue(board, entry.value)}</span>
     </li>
   );
 }
@@ -123,11 +131,14 @@ export function RankingsPage() {
       title="作品榜"
       description="只统计当前已上架的作品；并列按「平均分 → 评分人数 → 5 分票」，最后比较晚上架。"
     >
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      {/* 本页是 narrow 版心（内容 672px，面板内宽 640px）：6 个口径按钮 + 时间范围
+          要同排放得下，用 sm 按钮与 8px 列间距；不用共享 .toolbar 的 12px 间距。 */}
+      <div className={shared.panel + ' mt-6 flex flex-wrap items-center gap-2'}>
         {BOARD_OPTIONS.map((option) => (
           <Button
             key={option.value}
             type="button"
+            size="sm"
             primary={board === option.value}
             aria-pressed={board === option.value}
             onClick={() => update({ board: option.value })}
@@ -135,14 +146,19 @@ export function RankingsPage() {
             {option.label}
           </Button>
         ))}
-        <div className="ml-auto flex items-center gap-2 text-sm">
-          <label htmlFor="rankings-range">时间范围</label>
-          <Select
-            id="rankings-range"
-            value={range}
-            options={RANGE_OPTIONS}
-            onChange={(next) => update({ range: next as Range })}
-          />
+        {/* Select 根节点 width:100%，必须给它一个固定宽度的容器，否则会把 label 挤成两行。 */}
+        <div className="ml-auto flex shrink-0 items-center gap-2 text-sm">
+          <label htmlFor="rankings-range" className="shrink-0 whitespace-nowrap">
+            时间范围
+          </label>
+          <div className="w-32 shrink-0">
+            <Select
+              id="rankings-range"
+              value={range}
+              options={RANGE_OPTIONS}
+              onChange={(next) => update({ range: next as Range })}
+            />
+          </div>
         </div>
       </div>
 
@@ -172,7 +188,7 @@ export function RankingsPage() {
         ) : null}
 
         {items.length > 0 ? (
-          <ol className="list-none">
+          <ol className={styles.rankList}>
             {items.map((entry) => (
               <Row key={entry.demo.slug} entry={entry} board={board} />
             ))}

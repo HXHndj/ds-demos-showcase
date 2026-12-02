@@ -169,3 +169,25 @@ test('加载失败时给出原因与重试入口', async () => {
 
   await waitFor(() => expect(screen.getByText('4.00 分')).toBeTruthy());
 });
+
+/**
+ * 前三名是素列表里唯一的一处强调（展示字体名次 + 青绿短线）。
+ * 强调范围由 data-rank 标记钉住：条数不足三名时，有几条标几条。
+ */
+test('前三名带 data-rank=top 标记', async () => {
+  vi.mocked(listRankings).mockResolvedValue({
+    status: 200,
+    data: boardBody('avg', 'all', [
+      entry('a', 1, 4),
+      entry('b', 2, 3),
+      entry('c', 3, 2),
+      entry('d', 4, 1),
+    ]),
+  } as never);
+
+  const { container } = renderAt('/rankings');
+
+  await waitFor(() => expect(screen.getByText('4.00 分')).toBeTruthy());
+  const marked = container.querySelectorAll('[data-rank="top"]').length;
+  expect(marked).toBe(Math.min(3, 4));
+});
