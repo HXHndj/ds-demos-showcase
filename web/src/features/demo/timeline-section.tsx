@@ -45,9 +45,9 @@ export function DemoTimeline({ slug }: { slug: string }) {
   });
 
   return (
-    <section className={styles.sheetTabbed}>
-      <h2 className={styles.sheetEar}>作品动态</h2>
-      <div className={styles.sheetBody}>
+    <section className="pp-filed">
+      <h2 className="pp-filed__ear pp-ear pp-ear--start">作品动态</h2>
+      <div className="pp-filed__body">
         <p className="m-0 text-xs text-[var(--ink-4)]">
           只有你能看到这份记录：谁在什么时候通过了它、发布了它、改过它。
         </p>

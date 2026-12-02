@@ -92,6 +92,7 @@ export function hasInAppHistory(state: unknown): boolean {
 export function DemoDetailPage() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
+  const [wideStage, setWideStage] = useState(false);
 
   const goBack = () => {
     if (hasInAppHistory(window.history.state)) {
@@ -126,32 +127,6 @@ export function DemoDetailPage() {
   }, [data]);
 
   const activeDemo = data?.kind === 'ok' && !isTombstone(data.demo) ? data.demo : null;
-  const pageEyebrow = activeDemo ? (activeDemo.classifications[0]?.label ?? '作品') : undefined;
-  const pageTitle = activeDemo ? <span className={styles.serifTitle}>{title}</span> : title;
-  const pageDescription = activeDemo ? (
-    <span>
-      作者{' '}
-      {activeDemo.author.username ? (
-        <Link to={'/u/' + activeDemo.author.username} className={styles.textLink}>
-          {activeDemo.author.displayName || activeDemo.author.username}
-        </Link>
-      ) : (
-        activeDemo.author.displayName || '（未知作者）'
-      )}
-      {' · '}
-      <span className={styles.mono}>
-        {activeDemo.publishedAt
-          ? `发布 ${formatDay(activeDemo.publishedAt)}`
-          : `创建于 ${formatDay(activeDemo.createdAt)}`}
-        {activeDemo.updatedAt !== activeDemo.createdAt &&
-          ` · 更新 ${formatDay(activeDemo.updatedAt)}`}
-      </span>
-    </span>
-  ) : undefined;
-  const pageActions = activeDemo?.coverUrl ? (
-    <PaperThumb coverUrl={activeDemo.coverUrl} />
-  ) : undefined;
-
   const hasLifecycleActions = activeDemo
     ? activeDemo.lifecycleActions.archive ||
       activeDemo.lifecycleActions.unarchive ||
@@ -160,17 +135,12 @@ export function DemoDetailPage() {
     : false;
 
   return (
-    <Page
-      title={pageTitle}
-      eyebrow={pageEyebrow}
-      description={pageDescription}
-      actions={pageActions}
-    >
-      <p className="mb-4 mt-4">
+    <Page hideHeader={Boolean(activeDemo)} title={activeDemo ? undefined : title}>
+      <div className="mb-3">
         <Button type="button" inline onClick={goBack}>
           ← 返回上一页
         </Button>
-      </p>
+      </div>
 
       {isPending && <Skeleton lines={4} lineHeight="h-8" />}
 
@@ -195,112 +165,156 @@ export function DemoDetailPage() {
         </>
       )}
 
-      {data?.kind === 'ok' && !isTombstone(data.demo) && (
-        <article>
-          {data.demo.viewCount > 0 || data.demo.downloadCount > 0 ? (
-            <p className={'mb-3 mt-0 ' + styles.headStats}>
-              浏览 {data.demo.viewCount.toLocaleString('zh-CN')} 次 · 下载{' '}
-              {data.demo.downloadCount.toLocaleString('zh-CN')} 次
-            </p>
-          ) : null}
+      {activeDemo && (
+        <article className={styles.detailLayout + (wideStage ? ' ' + styles.detailLayoutWide : '')}>
+          <div className="min-w-0">
+            <header className={styles.demoHead}>
+              <div className="flex min-w-0 items-center gap-4">
+                {activeDemo.coverUrl ? <PaperThumb coverUrl={activeDemo.coverUrl} /> : null}
+                <div className="min-w-0 flex-1">
+                  <p className="pp-mono-label m-0 mb-1.5 text-[var(--ink-4)]">
+                    {activeDemo.classifications[0]?.label ?? '作品'} · {activeDemo.demoType}
+                  </p>
+                  <h1 className={styles.demoHeadTitle}>{title}</h1>
+                  <p className="m-0 mt-2 text-[13px] text-[var(--ink-3)]">
+                    作者{' '}
+                    {activeDemo.author.username ? (
+                      <Link to={'/u/' + activeDemo.author.username} className={styles.textLink}>
+                        {activeDemo.author.displayName || activeDemo.author.username}
+                      </Link>
+                    ) : (
+                      activeDemo.author.displayName || '（未知作者）'
+                    )}
+                    {' · '}
+                    <span className={styles.mono}>
+                      {activeDemo.publishedAt
+                        ? `发布 ${formatDay(activeDemo.publishedAt)}`
+                        : `创建于 ${formatDay(activeDemo.createdAt)}`}
+                      {activeDemo.updatedAt !== activeDemo.createdAt &&
+                        ` · 更新 ${formatDay(activeDemo.updatedAt)}`}
+                    </span>
+                  </p>
+                </div>
+              </div>
 
-          <div className={styles.actionBar}>
-            <RatingBlock slug={slug} demo={data.demo} />
-            <CollectionControls slug={slug} />
-            {data.demo.canEdit ? (
-              <Link to={`/demos/${encodeURIComponent(slug)}/edit`} className={styles.pillLink}>
-                编辑作品
-              </Link>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <RatingBlock slug={slug} demo={activeDemo} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <CollectionControls slug={slug} />
+                  {activeDemo.canEdit ? (
+                    <Link
+                      to={`/demos/${encodeURIComponent(slug)}/edit`}
+                      className={styles.pillLinkSm}
+                    >
+                      编辑作品
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            </header>
+
+            {activeDemo.canEdit && activeDemo.moderationState !== 'approved' ? (
+              <p
+                className={
+                  'mt-4 ' +
+                  styles.banner +
+                  ' ' +
+                  (activeDemo.moderationState === 'pending'
+                    ? styles.bannerInfo
+                    : styles.bannerDanger)
+                }
+              >
+                {moderationBanner(activeDemo.moderationState, activeDemo.lifecycleState)}
+              </p>
             ) : null}
+
+            {activeDemo.lifecycleActions.restore ? (
+              <p className={'mt-4 ' + styles.banner + ' ' + styles.bannerWarn}>
+                这件作品已删除，恢复期内可以恢复。过了恢复期，就只有你自己能打开这个页面了。
+              </p>
+            ) : null}
+
+            {/* 外链作品没有本站内容：预览会 302 到作者给的地址，塞进 iframe 大概率被
+                对方的 X-Frame-Options 拦成白屏。这里给一个明确的出口，而不是嵌。 */}
+            {activeDemo.lifecycleState === 'published' ? (
+              activeDemo.demoType === 'link' ? (
+                <OffsiteBlock slug={slug} />
+              ) : (
+                <DemoPreview
+                  slug={slug}
+                  coverUrl={activeDemo.coverUrl}
+                  tabLabel={activeDemo.classifications[0]?.label ?? '运行台'}
+                  demoType={activeDemo.demoType}
+                  wideStage={wideStage}
+                  onToggleWide={() => setWideStage((prev) => !prev)}
+                />
+              )
+            ) : null}
+
+            {activeDemo.viewCount > 0 || activeDemo.downloadCount > 0 ? (
+              <p className={styles.headStats}>
+                浏览 {activeDemo.viewCount.toLocaleString('zh-CN')} 次 · 下载{' '}
+                {activeDemo.downloadCount.toLocaleString('zh-CN')} 次
+              </p>
+            ) : null}
+
+            <section className="mt-5 flex flex-col gap-2">
+              <h2 className={styles.stageTitle}>简介</h2>
+              <p className={'m-0 ' + styles.descText}>
+                {activeDemo.description ?? '作者没有填写简介。'}
+              </p>
+            </section>
           </div>
 
-          {data.demo.canEdit && data.demo.moderationState !== 'approved' ? (
-            <p
-              className={
-                'mt-4 ' +
-                styles.banner +
-                ' ' +
-                (data.demo.moderationState === 'pending' ? styles.bannerInfo : styles.bannerDanger)
-              }
-            >
-              {moderationBanner(data.demo.moderationState, data.demo.lifecycleState)}
-            </p>
-          ) : null}
-
-          {data.demo.lifecycleActions.restore ? (
-            <p className={'mt-4 ' + styles.banner + ' ' + styles.bannerWarn}>
-              这件作品已删除，恢复期内可以恢复。过了恢复期，就只有你自己能打开这个页面了。
-            </p>
-          ) : null}
-
-          {/* 外链作品没有本站内容：预览会 302 到作者给的地址，塞进 iframe 大概率被
-                对方的 X-Frame-Options 拦成白屏。这里给一个明确的出口，而不是嵌。 */}
-          {data.demo.lifecycleState === 'published' ? (
-            data.demo.demoType === 'link' ? (
-              <OffsiteBlock slug={slug} />
-            ) : (
-              <DemoPreview slug={slug} />
-            )
-          ) : null}
-
-          {data.demo.downloadable ? <DemoDownload slug={slug} /> : null}
-
-          {/* 预览舞台通栏放在两栏栅格之上：default 档版心只有 896px，
-                预览挤进 1.62fr 的窄栏会被压成 481px 的竖条（复核意见 4）。 */}
-          <div className={'mt-6 ' + styles.detailLayout}>
-            <div className={styles.detailMain}>
-              <section className="space-y-2">
-                <h2 className={styles.stageTitle}>简介</h2>
-                <p className={'m-0 ' + styles.descText}>
-                  {data.demo.description ?? '作者没有填写简介。'}
-                </p>
-              </section>
-            </div>
-
-            <aside className={styles.detailSide}>
-              <section className={styles.sheetTabbed}>
-                <h2 className={styles.sheetEar}>作品信息</h2>
-                <div className={styles.sheetBody}>
-                  {data.demo.classifications.length > 0 ? (
-                    <FactRow label="分类">
-                      <div className="flex flex-wrap gap-1.5">
-                        {data.demo.classifications.map((c) => (
-                          <Link
-                            key={`${c.dimension}:${c.slug}`}
-                            to={`/classifications/${c.dimension}/${encodeURIComponent(c.slug)}`}
-                            className={styles.chip}
-                          >
-                            {c.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </FactRow>
-                  ) : null}
-
-                  <ModelDeclaration models={data.demo.models} />
-
-                  <FactRow label="作品类型">
-                    <span className={styles.mono}>{data.demo.demoType}</span>
+          <aside className="min-w-0" aria-label="档案附页">
+            <section className="pp-filed">
+              <h2 className="pp-filed__ear pp-ear pp-ear--start">档案信息</h2>
+              <div className="pp-filed__body">
+                {activeDemo.classifications.length > 0 ? (
+                  <FactRow label="分类">
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeDemo.classifications.map((c) => (
+                        <Link
+                          key={`${c.dimension}:${c.slug}`}
+                          to={`/classifications/${c.dimension}/${encodeURIComponent(c.slug)}`}
+                          className={styles.chip}
+                        >
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
                   </FactRow>
+                ) : null}
 
-                  <FactRow label="可下载">{data.demo.downloadable ? '是' : '否'}</FactRow>
+                <ModelDeclaration models={activeDemo.models} />
+
+                <FactRow label="作品类型">
+                  <span className={styles.mono}>{activeDemo.demoType}</span>
+                </FactRow>
+
+                <FactRow label="可下载">{activeDemo.downloadable ? '是' : '否'}</FactRow>
+
+                {activeDemo.downloadable ? (
+                  <FactRow label="文件">
+                    <DemoDownload slug={slug} />
+                  </FactRow>
+                ) : null}
+              </div>
+            </section>
+
+            {hasLifecycleActions ? (
+              <section className="pp-filed">
+                <h2 className="pp-filed__ear pp-ear pp-ear--start">作品管理</h2>
+                <div className="pp-filed__body">
+                  <LifecycleBar slug={slug} demo={activeDemo} />
                 </div>
               </section>
+            ) : null}
 
-              {hasLifecycleActions ? (
-                <section className={styles.sheetTabbed}>
-                  <h2 className={styles.sheetEar}>作品管理</h2>
-                  <div className={styles.sheetBody}>
-                    <LifecycleBar slug={slug} demo={data.demo} />
-                  </div>
-                </section>
-              ) : null}
+            {activeDemo.isAuthor ? <DemoTimeline slug={slug} /> : null}
 
-              {data.demo.isAuthor ? <DemoTimeline slug={slug} /> : null}
-
-              <RelatedSection slug={slug} />
-            </aside>
-          </div>
+            <RelatedSection slug={slug} />
+          </aside>
         </article>
       )}
     </Page>

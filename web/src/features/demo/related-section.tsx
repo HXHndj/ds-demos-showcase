@@ -27,11 +27,11 @@ export function RelatedSection({ slug }: { slug: string }) {
   if (query.isError || items.length === 0) return null;
 
   return (
-    <section className={styles.sheetTabbed} aria-labelledby="related-heading">
-      <h2 id="related-heading" className={styles.sheetEar}>
+    <section className="pp-filed" aria-labelledby="related-heading">
+      <h2 id="related-heading" className="pp-filed__ear pp-ear pp-ear--start">
         相关作品
       </h2>
-      <div className={styles.sheetBody}>
+      <div className="pp-filed__body">
         <ul className={'m-0 ' + styles.relatedList}>
           {items.map((item) => (
             <li key={item.slug}>

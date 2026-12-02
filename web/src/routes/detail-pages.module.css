@@ -1,5 +1,5 @@
 /* ==========================================================================
-   详情 / 投稿 / 认证 / 静态 10 页 · 共享磨砂 PP 档案室样式与表单/阅读家族
+   详情 / 投稿 / 认证 / 静态页 · 共享磨砂 PP 档案室样式与表单/阅读家族
    ========================================================================== */
 
 /* ---------- 标题与排版 ---------- */
@@ -19,7 +19,10 @@
   letter-spacing: 0.02em;
 }
 
-.mono {
+.mono,
+.headStats,
+.timelineTime,
+.revMeta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -36,7 +39,8 @@
   padding: var(--sp-4);
 }
 
-.sheet {
+.sheet,
+.offsite {
   background: var(--paper);
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
@@ -78,7 +82,8 @@
   white-space: nowrap;
 }
 
-.sheetBody {
+.sheetBody,
+.formSheet {
   padding: var(--sp-4) 20px;
   border: 1px solid var(--pp-line);
   border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
@@ -86,7 +91,11 @@
   box-shadow: var(--shadow-paper);
 }
 
-/* ---------- 徽章 ---------- */
+.formSheet {
+  padding: var(--sp-5) 20px;
+}
+
+/* ---------- 徽章与提示条 ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -130,7 +139,6 @@
   border-color: var(--cream-edge);
 }
 
-/* ---------- 提示条 ---------- */
 .banner {
   display: flex;
   align-items: flex-start;
@@ -186,7 +194,9 @@
   text-decoration-color: var(--ink-1);
 }
 
-.pillLink {
+.pillLink,
+.pillLinkSm,
+.pillLinkPrimary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -200,6 +210,7 @@
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   box-shadow:
     0 1px 2px rgba(62, 50, 34, 0.05),
     0 6px 16px -10px rgba(62, 50, 34, 0.14);
@@ -208,31 +219,23 @@
     border-color var(--dur-fast) var(--ease-out);
 }
 
-.pillLink:hover {
+.pillLinkSm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: var(--fs-small);
+  box-shadow: 0 1px 2px rgba(62, 50, 34, 0.05);
+}
+
+.pillLink:hover,
+.pillLinkSm:hover {
   background: var(--cream-1);
   border-color: var(--line-3);
 }
 
 .pillLinkPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 15px;
-  border: 1px solid var(--pill-ink);
-  border-radius: var(--r-pill);
+  border-color: var(--pill-ink);
   background: var(--pill-ink);
   color: var(--ink-inverse);
-  font-size: var(--fs-body);
-  font-weight: 500;
-  line-height: 1;
-  text-decoration: none;
-  box-shadow:
-    0 1px 2px rgba(62, 50, 34, 0.05),
-    0 6px 16px -10px rgba(62, 50, 34, 0.14);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
 }
 
 .pillLinkPrimary:hover {
@@ -241,9 +244,8 @@
 }
 
 /* ---------- 纸片缩略图 ---------- */
-.paperThumb {
-  width: 76px;
-  height: 51px;
+.paperThumb,
+.thumbSm {
   overflow: hidden;
   border: 1px solid var(--paper-line);
   border-radius: 6px;
@@ -252,28 +254,20 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     var(--shadow-paper);
   flex-shrink: 0;
+  transition: box-shadow var(--dur-base) ease;
 }
 
-.paperThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.paperThumb {
+  width: 76px;
+  height: 51px;
 }
 
 .thumbSm {
   width: 56px;
   height: 35px;
-  overflow: hidden;
-  border: 1px solid var(--paper-line);
-  border-radius: 6px;
-  background: var(--paper);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    var(--shadow-paper);
-  flex-shrink: 0;
 }
 
+.paperThumb img,
 .thumbSm img {
   width: 100%;
   height: 100%;
@@ -281,22 +275,24 @@
   display: block;
 }
 
-.thumbSmEmpty {
-  width: 56px;
-  height: 35px;
-  border: 1px solid var(--paper-line);
-  border-radius: 6px;
-  background: var(--cream-1);
-  flex-shrink: 0;
-}
-
-/* ---------- 认证卡片 ---------- */
-.authCard {
+/* ---------- 认证 / 表单 / 回执 / 404 / 阅读 ---------- */
+.authCard,
+.receipt,
+.notFound {
   background: var(--paper);
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
   box-shadow: var(--shadow-paper);
+}
+
+.authCard {
   padding: 28px 24px;
+}
+
+.receipt,
+.notFound {
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
 }
 
 .authFoot {
@@ -306,16 +302,8 @@
   color: var(--ink-3);
 }
 
-/* ---------- 投稿 / 编辑表单 ---------- */
-.formSheet {
-  padding: var(--sp-5) 20px;
-  border: 1px solid var(--pp-line);
-  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
-  background: var(--paper);
-  box-shadow: var(--shadow-paper);
-}
-
-.formSection {
+.formSection,
+.formActions {
   padding-top: var(--sp-5);
   border-top: 1px solid var(--line-1);
 }
@@ -323,12 +311,6 @@
 .formSection:first-child {
   padding-top: 0;
   border-top: none;
-}
-
-.formSectionTitle {
-  font-size: var(--fs-body);
-  font-weight: 500;
-  color: var(--ink-1);
 }
 
 .fieldLabel {
@@ -343,30 +325,6 @@
   line-height: 1.5;
 }
 
-.formActions {
-  padding-top: var(--sp-5);
-  border-top: 1px solid var(--line-1);
-}
-
-/* ---------- 回执与 404 ---------- */
-.receipt {
-  background: var(--paper);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-paper);
-  padding: var(--sp-7) var(--sp-5);
-  text-align: center;
-}
-
-.notFound {
-  background: var(--paper);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-paper);
-  padding: var(--sp-7) var(--sp-5);
-  text-align: center;
-}
-
 .notFoundCode {
   font-family: var(--font-display);
   font-weight: 600;
@@ -374,7 +332,6 @@
   fill: var(--ink-3);
 }
 
-/* ---------- 长文阅读 ---------- */
 .prose {
   max-width: 66ch;
   font-size: var(--fs-read);
@@ -395,81 +352,121 @@
 }
 
 /* ==========================================================================
-   作品详情页专属样式（与共享配方合并为一份 module：批次文件预算硬性 ≤19）
+   作品详情页专属样式（两栏 + 16:9 磨砂 PP 舞台 + 宽屏切换）
    ========================================================================== */
-
 .detailLayout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-6);
+  gap: 32px 40px;
   align-items: start;
 }
 
 @media (min-width: 1024px) {
   .detailLayout {
-    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  }
+
+  .detailLayoutWide {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.detailMain {
-  min-width: 0;
-}
-
-.detailSide {
-  min-width: 0;
-}
-
-.detailSide > :first-child {
-  margin-top: 0;
-}
-
-/* ---------- 统计与操作条 ---------- */
-.headStats {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-caption);
-  color: var(--ink-4);
-}
-
-.actionBar {
+.demoHead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: var(--sp-4);
-  background: var(--surface);
-  border: 1px solid var(--line-1);
-  border-radius: var(--r-lg);
-  padding: var(--sp-3) var(--sp-4);
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line-2);
 }
 
-/* ---------- 预览台 ---------- */
-.stageHead {
-  display: flex;
+.demoHeadTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* ---------- 收藏浮层与舞台顶栏胶囊 ---------- */
+.collectPickerTrigger,
+.stageLink {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
-.stageFrame {
-  padding: 6px;
-  border: 1px solid var(--pp-line);
-  border-radius: var(--r-lg);
-  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
-  box-shadow: var(--shadow-paper);
-}
-
-.stageInner {
-  overflow: hidden;
-  border-radius: 11px;
-  background: var(--paper);
-}
-
-.offsite {
-  background: var(--paper);
   border: 1px solid var(--line-2);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-paper);
-  padding: var(--sp-4) 20px;
+  border-radius: var(--r-pill);
+  background: var(--surface-veil);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.collectPickerTrigger {
+  height: 30px;
+  padding: 0 11px;
+  font-size: var(--fs-small);
+  list-style: none;
+  user-select: none;
+}
+
+.collectPickerTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.stageLink,
+.stageBarBtn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--fs-caption);
+}
+
+.collectPickerTrigger:hover,
+.stageLink:hover {
+  background: var(--surface);
+  border-color: var(--line-3);
+  color: var(--ink-1);
+}
+
+.collectPickerPopover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: min(240px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid var(--paper-line-strong);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+}
+
+@media (max-width: 639px) {
+  .collectPickerPopover {
+    left: 0;
+    right: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .wideToggleBtn {
+    display: none;
+  }
+}
+
+.headStats {
+  margin: 10px 0 0;
+  font-size: var(--fs-caption);
+  letter-spacing: 0.06em;
+  color: var(--ink-4);
 }
 
 .descText {
@@ -479,7 +476,7 @@
   white-space: pre-line;
 }
 
-/* ---------- 作品信息事实行 ---------- */
+/* ---------- 档案附页事实行 / 确认框 / 相关 / 动态 / 申诉 / 版本 ---------- */
 .factRow {
   display: flex;
   flex-direction: column;
@@ -535,7 +532,6 @@
   color: var(--ink-1);
 }
 
-/* ---------- 生命周期确认框 ---------- */
 .confirmBox {
   border: 1px solid color-mix(in oklab, var(--danger) 28%, transparent);
   border-radius: var(--r-md);
@@ -545,8 +541,8 @@
   color: var(--danger);
 }
 
-/* ---------- 相关作品 ---------- */
-.relatedList {
+.relatedList,
+.timelineList {
   list-style: none;
   padding: 0;
   display: flex;
@@ -563,12 +559,20 @@
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.relatedItem:last-child {
+.relatedItem:last-child,
+.timelineRow:last-child {
   border-bottom: none;
 }
 
-.relatedItem:hover {
+.relatedItem:hover,
+.revisionRow:hover {
   background-color: rgba(28, 26, 23, 0.025);
+}
+
+.relatedItem:hover .thumbSm {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-paper-lift);
 }
 
 .relatedTitle {
@@ -579,17 +583,11 @@
   line-height: var(--lh-snug);
 }
 
-.relatedMeta {
+.relatedMeta,
+.timelineTime,
+.revMeta {
   font-size: var(--fs-caption);
   color: var(--ink-4);
-}
-
-/* ---------- 作品动态 ---------- */
-.timelineList {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
 }
 
 .timelineRow {
@@ -603,18 +601,6 @@
   color: var(--ink-2);
 }
 
-.timelineRow:last-child {
-  border-bottom: none;
-}
-
-.timelineTime {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-caption);
-  color: var(--ink-4);
-}
-
-/* ---------- 申诉区 ---------- */
 .appealBox {
   border: 1px solid color-mix(in oklab, var(--warn) 28%, transparent);
   border-radius: var(--r-lg);
@@ -631,7 +617,6 @@
   padding: var(--sp-3) var(--sp-4);
 }
 
-/* ---------- 版本历史 ---------- */
 .revisionRow {
   display: flex;
   flex-wrap: wrap;
@@ -646,15 +631,4 @@
 
 .revisionRow:first-child {
   border-top: 1px solid var(--line-2);
-}
-
-.revisionRow:hover {
-  background-color: rgba(28, 26, 23, 0.025);
-}
-
-.revMeta {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-caption);
-  color: var(--ink-4);
 }

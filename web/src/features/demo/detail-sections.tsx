@@ -1,7 +1,18 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Button } from '@/components/ui';
 import type { DemoDetail } from '@/api';
+import { FolderShell } from '@/features/demo/folder-shape';
 import styles from '@/routes/detail-pages.module.css';
+
+export interface DemoPreviewProps {
+  slug: string;
+  coverUrl?: string | null;
+  tabLabel?: string;
+  demoType?: string;
+  wideStage?: boolean;
+  onToggleWide?: () => void;
+}
 
 /**
  * 作品预览。
@@ -17,24 +28,81 @@ import styles from '@/routes/detail-pages.module.css';
  *
  * 也不加 `allow-top-navigation`：那让作品能把整个标签页导航走。
  */
-export function DemoPreview({ slug }: { slug: string }) {
+export function DemoPreview({
+  slug,
+  coverUrl,
+  tabLabel,
+  demoType,
+  wideStage = false,
+  onToggleWide,
+}: DemoPreviewProps) {
   const src = `/preview/${encodeURIComponent(slug)}/`;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [src]);
+
+  const enterFullscreen = () => {
+    void viewportRef.current?.requestFullscreen?.();
+  };
+
   return (
-    <section className="mt-6 space-y-2">
-      <div className={styles.stageHead}>
+    <section className="mt-5">
+      <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className={styles.stageTitle}>预览</h2>
-        <Link to={src} target="_blank" rel="noreferrer" className={styles.textLink}>
-          新标签页打开
-        </Link>
       </div>
-      <div className={styles.stageFrame}>
-        <div className={styles.stageInner}>
+      <div ref={frameRef} className="pp-stage-frame">
+        <div className="pp-stage-frame__shape-wrap" aria-hidden="true">
+          <FolderShell
+            preset="stage"
+            tabLabel={tabLabel ?? '运行台'}
+            tabAside={demoType}
+            hostRef={frameRef}
+            className="pp-stage-frame__shape"
+          />
+        </div>
+
+        <div className="pp-stage-frame__bar">
+          {onToggleWide ? (
+            <Button
+              type="button"
+              size="sm"
+              ghost
+              onClick={onToggleWide}
+              className={styles.stageBarBtn + ' ' + styles.wideToggleBtn}
+            >
+              {wideStage ? '收起宽屏' : '宽屏展开'}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            ghost
+            onClick={enterFullscreen}
+            className={styles.stageBarBtn}
+          >
+            全屏运行
+          </Button>
+          <Link to={src} target="_blank" rel="noreferrer" className={styles.stageLink}>
+            新标签页打开
+          </Link>
+        </div>
+
+        <div ref={viewportRef} className="pp-stage-frame__viewport">
+          {coverUrl ? (
+            <span className={`pp-stage-frame__cover${loaded ? ' is-done' : ''}`} aria-hidden="true">
+              <img src={coverUrl} alt="" decoding="async" />
+            </span>
+          ) : null}
           <iframe
             src={src}
             title="作品预览"
-            className="h-[70vh] w-full"
             sandbox="allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock"
             referrerPolicy="no-referrer"
+            onLoad={() => setLoaded(true)}
           />
         </div>
       </div>
@@ -45,7 +113,7 @@ export function DemoPreview({ slug }: { slug: string }) {
 /** 外链作品入口：没有本站内容，给明确的外跳按钮而不嵌 iframe。 */
 export function OffsiteBlock({ slug }: { slug: string }) {
   return (
-    <section className={'mt-6 space-y-2 ' + styles.offsite}>
+    <section className={'mt-4 space-y-2 ' + styles.offsite}>
       <h2 className={styles.stageTitle}>作品在外部站点</h2>
       <p className="m-0 text-sm text-[var(--ink-3)]">
         这类作品的内容不在本站，点下面的按钮会跳转到作者提供的地址。
@@ -81,12 +149,12 @@ export function OffsiteBlock({ slug }: { slug: string }) {
  */
 export function DemoDownload({ slug }: { slug: string }) {
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-3">
-      <a href={`/download/${encodeURIComponent(slug)}`} download className={styles.pillLink}>
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <a href={`/download/${encodeURIComponent(slug)}`} download className={styles.pillLinkSm}>
         下载作品
       </a>
-      <span className="text-[13px] text-[var(--ink-4)]">原始上传包（单文件作品为原文件）</span>
-    </p>
+      <span className={styles.factNote}>原始上传包（单文件作品为原文件）</span>
+    </div>
   );
 }
 

@@ -78,20 +78,24 @@ export function CollectionControls({ slug }: { slug: string }) {
 
   if (me === null) {
     return (
-      <p className="m-0 text-sm text-[var(--ink-4)]">
-        登录后可收藏这件作品。
+      <span className="text-[13px] text-[var(--ink-4)]">
+        登录后可收藏。
         <Link
-          className={'ml-2 ' + shared.textLink}
+          className={'ml-1.5 ' + shared.textLink}
           to={'/login?return_to=' + encodeURIComponent(location.pathname)}
         >
           去登录
         </Link>
-      </p>
+      </span>
     );
   }
 
   if (status.isPending || collections.isPending) {
-    return <Skeleton lines={1} />;
+    return (
+      <div className="w-24">
+        <Skeleton lines={1} />
+      </div>
+    );
   }
 
   if (status.isError || collections.isError) {
@@ -115,58 +119,59 @@ export function CollectionControls({ slug }: { slug: string }) {
   const busy = add.isPending || remove.isPending;
 
   return (
-    <section className="space-y-2" aria-label="收藏">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          disabled={!defaultCollection || busy}
-          onClick={() => {
-            if (!defaultCollection) return;
-            if (inDefault) remove.mutate(defaultCollection.id);
-            else add.mutate(defaultCollection.id);
-          }}
-        >
-          {inDefault ? '已收藏' : '收藏'}
-        </Button>
-        <span className="text-xs text-[var(--ink-4)]">
-          {inDefault ? '已加入默认收藏夹' : '加入默认收藏夹'}
-        </span>
-      </div>
+    <div className="inline-flex flex-wrap items-center gap-2" aria-label="收藏">
+      <Button
+        type="button"
+        size="sm"
+        primary={inDefault}
+        disabled={!defaultCollection || busy}
+        aria-pressed={inDefault}
+        title={inDefault ? '已加入默认收藏夹，点击移出' : '加入默认收藏夹'}
+        onClick={() => {
+          if (!defaultCollection) return;
+          if (inDefault) remove.mutate(defaultCollection.id);
+          else add.mutate(defaultCollection.id);
+        }}
+      >
+        {inDefault ? '已收藏' : '收藏'}
+      </Button>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer text-[var(--ink-3)]">加入指定夹</summary>
-        {custom.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--ink-4)]">
-            还没有自定义收藏夹。
-            <Link className={'ml-2 ' + shared.textLink} to="/me/collections">
-              去新建
-            </Link>
-          </p>
-        ) : (
-          <ul className="mt-2 list-none space-y-1 p-0">
-            {custom.map((item) => (
-              <li key={item.id}>
-                <Checkbox
-                  label={item.name}
-                  checked={status.data?.collectionIds.includes(item.id) ?? false}
-                  indeterminate={false}
-                  disabled={busy}
-                  onChange={(event) => {
-                    if (event.target.checked) add.mutate(item.id);
-                    else remove.mutate(item.id);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+      <details className="relative">
+        <summary className={shared.collectPickerTrigger}>加入指定夹</summary>
+        <div className={shared.collectPickerPopover}>
+          {custom.length === 0 ? (
+            <p className="m-0 text-xs text-[var(--ink-4)]">
+              还没有自定义收藏夹。
+              <Link className={'ml-1.5 ' + shared.textLink} to="/me/collections">
+                去新建
+              </Link>
+            </p>
+          ) : (
+            <ul className="m-0 list-none space-y-1.5 p-0">
+              {custom.map((item) => (
+                <li key={item.id}>
+                  <Checkbox
+                    label={item.name}
+                    checked={status.data?.collectionIds.includes(item.id) ?? false}
+                    indeterminate={false}
+                    disabled={busy}
+                    onChange={(event) => {
+                      if (event.target.checked) add.mutate(item.id);
+                      else remove.mutate(item.id);
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </details>
 
       {error ? (
-        <p role="alert" className={shared.fieldError}>
+        <span role="alert" className={shared.fieldError}>
           {error}
-        </p>
+        </span>
       ) : null}
-    </section>
+    </div>
   );
 }
