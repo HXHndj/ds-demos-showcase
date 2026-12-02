@@ -39,7 +39,21 @@
 
   body[data-view='home'] {
     --page-bg: var(--canvas);
-    background: var(--page-bg);
+    background:
+      radial-gradient(1200px 620px at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+      var(--page-bg);
+  }
+
+  body[data-view='demos'],
+  body[data-view='explore'] {
+    --page-bg: var(--canvas-gallery);
+    background:
+      radial-gradient(
+        1000px 460px at 50% 0%,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0) 66%
+      ),
+      var(--page-bg);
   }
 
   a {

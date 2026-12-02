@@ -82,11 +82,12 @@ export function PageSection({
 }
 
 export interface PageProps {
-  title: ReactNode;
+  title?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   eyebrow?: ReactNode;
   width?: PageWidth;
+  hideHeader?: boolean;
   children: ReactNode;
 }
 
@@ -102,6 +103,7 @@ export function Page({
   actions,
   eyebrow,
   width = 'default',
+  hideHeader = false,
   children,
 }: PageProps) {
   // 路由层已经按 routes.ts 声明了宽度时，以清单为准；独立渲染（如单测）才看 props。
@@ -112,7 +114,9 @@ export function Page({
       data-testid="page"
       className={'mx-auto w-full px-4 py-8 sm:px-6 lg:px-8 ' + WIDTH_CLASS[effectiveWidth]}
     >
-      <PageHeader title={title} description={description} actions={actions} eyebrow={eyebrow} />
+      {!hideHeader && title !== undefined ? (
+        <PageHeader title={title} description={description} actions={actions} eyebrow={eyebrow} />
+      ) : null}
       {children}
     </div>
   );

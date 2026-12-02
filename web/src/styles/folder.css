@@ -1,10 +1,215 @@
 /* ==========================================================================
-   磨砂 PP 档案夹作品卡（单件作品卡）
-   结构：背板与左上短耳签 -> 封面纸页（含无封面占位态）-> 磨砂 PP 前袋（单行题名 + 元信息）。
+   米白半透明磨砂 PP 文件夹体系（全站统一的作品容器与档案耳签）
+   - 轮廓：SVG 一体式 path 同时裁切与三笔描边（切边 / 左上受光亮线 / 外圈低对比边线）
+   - 材质：乳白轻薄渐变 + 细颗粒 + 斜向高光；前袋带真实 backdrop-filter 磨砂透色
    ========================================================================== */
 
+/* ---------- 磨砂 PP 材质底 ---------- */
+.fmat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--pp-hi) 0%, var(--pp-face) 52%, var(--pp-lo) 100%);
+  box-shadow: inset 0 -16px 24px rgba(178, 162, 134, 0.11);
+}
+
+.fmat::before {
+  content: '';
+  position: absolute;
+  inset: -30% -20%;
+  background: linear-gradient(
+    116deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.34) 46%,
+    rgba(255, 255, 255, 0.05) 54%,
+    transparent 64%
+  );
+  pointer-events: none;
+}
+
+.fmat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: 0.065;
+  pointer-events: none;
+}
+
+/* 一体式壳的默认兜底裁切（首帧量完尺寸前不会闪出直角） */
+.pp-folder-shell {
+  position: relative;
+  clip-path: inset(0 round 16px);
+}
+
+/* 三笔轮廓：切边 / 左上受光亮线 / 背光外边线 */
+.folder-outline {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.folder-outline--edge path {
+  stroke: var(--pp-cut);
+}
+
+.folder-outline--lit {
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, rgba(0, 0, 0, 0.5) 36%, transparent 62%);
+  mask-image: linear-gradient(135deg, #000 0%, rgba(0, 0, 0, 0.5) 36%, transparent 62%);
+}
+
+.folder-outline--lit path {
+  stroke: var(--pp-edge);
+}
+
+.folder-outline--line path {
+  stroke: var(--pp-line);
+}
+
+/* SVG 文件夹耳签文字 */
+.pp-tab {
+  position: absolute;
+  left: var(--tab-pad-x, 14px);
+  top: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(var(--tab-w, 120px) - var(--tab-pad-x, 14px) * 2 + 4px);
+  height: var(--tab-h, 30px);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.pp-tab > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pp-tab__aside {
+  color: var(--ink-4);
+}
+
+/* ---------- 纯 CSS 弧形耳签（附页题签 / 首页底栏耳签 / 窄屏分类耳签） ---------- */
+.pp-ear {
+  --ear-fill: #f6f1e6;
+  --ear-base: var(--canvas-paper);
+  --ear-flare: 8px;
+  --ear-r: 10px;
+  --ear-arc-l: radial-gradient(
+    circle at 0.5px -0.5px,
+    transparent calc(var(--ear-flare) - 0.5px),
+    var(--paper-line-strong) calc(var(--ear-flare) - 0.5px),
+    var(--paper-line-strong) calc(var(--ear-flare) + 0.5px),
+    var(--ear-fill) calc(var(--ear-flare) + 0.5px)
+  );
+  --ear-arc-r: radial-gradient(
+    circle at calc(100% - 0.5px) -0.5px,
+    transparent calc(var(--ear-flare) - 0.5px),
+    var(--paper-line-strong) calc(var(--ear-flare) - 0.5px),
+    var(--paper-line-strong) calc(var(--ear-flare) + 0.5px),
+    var(--ear-fill) calc(var(--ear-flare) + 0.5px)
+  );
+  --ear-side: linear-gradient(var(--paper-line-strong), var(--paper-line-strong));
+  --ear-under: linear-gradient(var(--ear-base), var(--ear-base));
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--ear-r) var(--ear-r) 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f1e6 100%);
+  white-space: nowrap;
+}
+
+.pp-ear::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 var(--ear-flare) 0;
+  border: 1px solid var(--paper-line-strong);
+  border-bottom: 0;
+  border-radius: var(--ear-r) var(--ear-r) 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  pointer-events: none;
+}
+
+.pp-ear::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--ear-flare) * -1);
+  right: calc(var(--ear-flare) * -1);
+  bottom: 0;
+  height: var(--ear-flare);
+  background:
+    var(--ear-arc-l) left 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat,
+    var(--ear-arc-r) right 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat,
+    var(--ear-under) left 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat,
+    var(--ear-under) right 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat;
+  pointer-events: none;
+}
+
+.pp-ear--start::after {
+  left: 0;
+  background:
+    var(--ear-side) left 0 top 0 / 1px var(--ear-flare) no-repeat,
+    var(--ear-arc-r) right 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat,
+    var(--ear-under) right 0 top 0 / calc(var(--ear-flare) + 1px) var(--ear-flare) no-repeat;
+}
+
+/* 带弧形题签的档案附页（详情右栏 / 作者档案） */
+.pp-filed {
+  position: relative;
+  padding-top: 33px;
+}
+
+.pp-filed + .pp-filed {
+  margin-top: var(--sp-4);
+}
+
+.pp-filed__ear {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0 18px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+}
+
+.pp-filed__body {
+  padding: var(--sp-4) 20px;
+  border: 1px solid var(--paper-line-strong);
+  border-radius: 0 14px 14px 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+/* ==========================================================================
+   标本文件夹作品卡（作品库 / 首页 / 探索 / 搜索 / 作者页）
+   结构：一体式 SVG 背板（.fmat + 三笔轮廓 + 耳签）→ 封面纸页 → 半透明磨砂 PP 前袋
+   ========================================================================== */
 .pp-folder-card {
-  --pocket: 26%;
+  --pocket: 24.5%;
   position: relative;
   display: block;
   width: 100%;
@@ -21,110 +226,60 @@
   min-width: 0;
   aspect-ratio: 372 / 280;
   container-type: inline-size;
-  filter: drop-shadow(0 1px 1px rgba(84, 66, 40, 0.14))
-    drop-shadow(0 8px 14px rgba(84, 66, 40, 0.12));
 }
 
-/* 左上短耳签：纯 CSS 实现，宽度随分类文字收缩并在过长时省略 */
-.pp-folder-card__tab {
+.pp-folder-card__shape-wrap {
   position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  max-width: 64%;
-  height: 28px;
-  padding: 0 13px;
-  border: 1px solid var(--pp-line);
-  border-bottom: 0;
-  border-radius: 11px 11px 0 0;
-  background: linear-gradient(180deg, var(--pp-hi) 0%, var(--pp-face) 100%);
-  box-shadow: inset 1px 1px 0 var(--pp-edge);
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  inset: 0;
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(72, 60, 42, 0.09))
+    drop-shadow(0 8px 16px rgba(72, 60, 42, 0.09));
+}
+
+.pp-folder-card__shape {
+  position: absolute;
+  inset: 0;
 }
 
 /* 右上辅助标注（如「简介命中」）：贴在耳签同一行，不压封面 */
 .pp-folder-card__top-meta {
   position: absolute;
-  right: 3.5%;
-  top: 3px;
-  z-index: 2;
+  right: 3.6%;
+  top: calc((var(--tab-h, 28px) - 22px) / 2);
+  z-index: 6;
   display: inline-flex;
   align-items: center;
-  max-width: 32%;
+  max-width: calc(96% - var(--tab-w, 120px) - 10px);
   height: 22px;
   padding: 0 8px;
-  border: 1px solid rgba(138, 98, 26, 0.28);
+  border: 1px solid rgba(138, 98, 26, 0.24);
   border-radius: var(--r-pill);
   background: var(--warn-soft);
   color: var(--warn);
   font-size: var(--fs-micro);
   font-weight: 500;
   white-space: nowrap;
-}
-
-/* 文件夹主体背板：与耳签自然衔接 */
-.pp-folder-card__back {
-  position: absolute;
-  inset: 27px 0 0 0;
   overflow: hidden;
-  border: 1px solid var(--pp-line);
-  border-radius: 0 16px 16px 16px;
-  background: linear-gradient(160deg, var(--pp-hi) 0%, var(--pp-face) 52%, var(--pp-lo) 100%);
-  box-shadow:
-    inset 1px 1px 0 var(--pp-edge),
-    inset 0 -18px 26px rgba(186, 166, 132, 0.14);
-}
-
-.pp-folder-card__back::before {
-  content: '';
-  position: absolute;
-  inset: -30% -20%;
-  background: linear-gradient(
-    116deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.28) 46%,
-    rgba(255, 255, 255, 0.04) 54%,
-    transparent 64%
-  );
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
-.pp-folder-card__back::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain);
-  background-size: 160px 160px;
-  opacity: 0.09;
-  pointer-events: none;
-}
-
-/* 封面纸页：压在磨砂前袋里，下沿探入前袋 20px 以便透色 */
+/* 封面纸页：下沿探进半透明磨砂前袋 26px，让夹口处自然透出封面色彩 */
 .pp-folder-card__art {
   position: absolute;
-  left: 3.4%;
-  right: 3.4%;
-  top: 12px;
-  bottom: calc(var(--pocket) - 20px);
+  left: 3.2%;
+  right: 3.2%;
+  top: calc(var(--tab-h, 28px) + 11px);
+  bottom: calc(var(--pocket) - 26px);
   z-index: 1;
   display: block;
   overflow: hidden;
-  border-radius: 10px;
-  background: var(--cream-1);
+  border-radius: clamp(9px, 2.8%, 13px);
+  background: var(--paper);
   box-shadow:
     0 0 0 1px var(--paper-line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 1px 3px rgba(60, 46, 26, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 3px rgba(60, 48, 30, 0.12);
   transform: translate3d(0, 0, 0);
   transition:
     transform var(--dur-enter) var(--ease-spring),
@@ -140,7 +295,7 @@
   transition: transform 560ms var(--ease-out);
 }
 
-/* 无封面图时的优雅磨砂档案占位态 */
+/* 无封面图时的轻透标本纸占位态 */
 .pp-folder-card__placeholder {
   position: relative;
   display: flex;
@@ -150,11 +305,11 @@
   gap: 8px;
   width: 100%;
   height: 100%;
-  padding: 16px 16px 26px;
+  padding: 16px 16px 28px;
   background:
-    linear-gradient(to right, rgba(146, 118, 76, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(146, 118, 76, 0.06) 1px, transparent 1px),
-    linear-gradient(155deg, var(--cream-0) 0%, var(--cream-1) 56%, var(--cream-2) 100%);
+    linear-gradient(to right, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(146, 128, 98, 0.055) 1px, transparent 1px),
+    linear-gradient(160deg, #ffffff 0%, #fcfbf7 62%, #f6f2e8 100%);
   background-size:
     28px 28px,
     28px 28px,
@@ -173,7 +328,7 @@
   color: var(--ink-4);
 }
 
-/* 磨砂 PP 前袋：上段透出封面底色与构图，中下段收实托住题名与元信息 */
+/* 磨砂 PP 前袋：上沿极轻半透明，真实透出封面色彩与构图；袋口一道窄受光切边 */
 .pp-folder-card__pocket {
   position: absolute;
   left: 0;
@@ -185,25 +340,23 @@
   justify-content: center;
   min-width: 0;
   height: var(--pocket);
-  min-height: 62px;
-  padding: 8px 5.6%;
+  min-height: 60px;
+  padding: 7px 5.6% 6px;
   overflow: hidden;
-  border-radius: 0 0 15px 15px;
   background: linear-gradient(
     180deg,
-    rgba(253, 250, 243, 0.56) 0%,
-    rgba(243, 236, 219, 0.84) 38%,
-    rgba(233, 223, 201, 0.97) 100%
+    rgba(254, 253, 249, 0.44) 0%,
+    rgba(246, 242, 232, 0.72) 42%,
+    rgba(239, 233, 220, 0.89) 100%
   );
-  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.18);
-  backdrop-filter: blur(var(--frost-blur)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.24);
+  backdrop-filter: blur(var(--frost-blur)) saturate(1.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 253, 247, 0.88),
-    0 -1px 0 rgba(255, 253, 247, 0.72),
-    0 -4px 8px -3px rgba(84, 66, 40, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -1px 0 rgba(255, 254, 250, 0.76),
+    0 -4px 10px -3px rgba(72, 60, 42, 0.1);
 }
 
-/* 题名：严格单行省略，完整题名放在 title 属性中 */
 .pp-folder-card__title {
   display: block;
   min-width: 0;
@@ -213,12 +366,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-serif);
-  font-size: clamp(14px, 5cqi, 18px);
+  font-size: clamp(14px, 5cqi, 18.5px);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: 0.02em;
   color: var(--ink-1);
-  text-shadow: 0 1px 0 rgba(255, 253, 247, 0.7);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
 .pp-folder-card__meta {
@@ -235,20 +388,19 @@
   color: var(--ink-3);
 }
 
-/* 悬停 / 聚焦浮出的「查看作品」纸签 */
 .pp-folder-card__callout {
   position: absolute;
-  right: 5.6%;
-  bottom: calc(var(--pocket) + 8px);
-  z-index: 3;
+  right: 5.4%;
+  bottom: calc(var(--pocket) + 9px);
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border: 1px solid var(--paper-line);
   border-radius: var(--r-pill);
-  background: rgba(255, 253, 249, 0.94);
-  box-shadow: 0 1px 2px rgba(60, 46, 26, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 3px rgba(60, 48, 30, 0.12);
   font-size: var(--fs-caption);
   line-height: 1.35;
   color: var(--ink-2);
@@ -263,11 +415,11 @@
 
 @container (max-width: 280px) {
   .pp-folder-card {
-    --pocket: 29%;
+    --pocket: 28%;
   }
 
   .pp-folder-card__pocket {
-    padding: 6px 5.6%;
+    padding: 5px 5.6%;
   }
 }
 
@@ -276,8 +428,8 @@
     transform: translate3d(0, -6px, 0);
     box-shadow:
       0 0 0 1px var(--paper-line-strong),
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 4px 10px rgba(60, 46, 26, 0.2);
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 4px 12px rgba(60, 48, 30, 0.16);
   }
 
   .pp-folder-card:hover .pp-folder-card__art img {
@@ -298,4 +450,89 @@
 
 .pp-folder-card:active .pp-folder-card__art {
   transform: translate3d(0, -2px, 0);
+}
+
+/* ==========================================================================
+   详情页 16:9 磨砂 PP 运行台外框
+   视窗内层严格维持 16:9，外框按耳签高度 + 薄米白边自然包裹，不再压成正方形
+   ========================================================================== */
+.pp-stage-frame {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  padding: calc(var(--tab-h, 34px) + 10px) 10px 10px;
+}
+
+.pp-stage-frame__shape-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(72, 60, 42, 0.08))
+    drop-shadow(0 12px 24px rgba(72, 60, 42, 0.12));
+}
+
+.pp-stage-frame__shape {
+  position: absolute;
+  inset: 0;
+}
+
+.pp-stage-frame__bar {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  z-index: 6;
+  height: var(--tab-h, 34px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-stage-frame__viewport {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: clamp(8px, 1.4%, 13px);
+  background: #141312;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.52),
+    0 1px 3px rgba(60, 48, 30, 0.16);
+}
+
+.pp-stage-frame__viewport:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.pp-stage-frame__viewport iframe {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.pp-stage-frame__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #141312;
+  transition: opacity var(--dur-base) ease;
+}
+
+.pp-stage-frame__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pp-stage-frame__cover.is-done {
+  opacity: 0;
+  pointer-events: none;
 }

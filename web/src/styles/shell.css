@@ -5,7 +5,7 @@
 .pp-shell {
   position: relative;
   min-height: 100dvh;
-  background: var(--page-bg, var(--canvas-paper));
+  background: transparent;
   color: var(--ink-1);
 }
 

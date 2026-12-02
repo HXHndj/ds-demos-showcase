@@ -6,12 +6,12 @@
   color-scheme: light;
 
   /* ---------- 画布 ---------- */
-  --canvas: #fdfdfb;
-  --canvas-paper: #faf8f4;
-  --canvas-gallery: #faf8f4;
-  --canvas-sunken: #f3f0ea;
+  --canvas: #fdfdfd;
+  --canvas-paper: #faf9f6;
+  --canvas-gallery: #faf9f6;
+  --canvas-sunken: #f3f1ec;
   --surface: #ffffff;
-  --surface-veil: rgba(255, 254, 250, 0.82);
+  --surface-veil: rgba(255, 255, 253, 0.86);
 
   /* ---------- 墨色（文字） ---------- */
   --ink-1: #1c1a17;
@@ -22,31 +22,31 @@
   --ink-inverse: #fbf8f2;
 
   /* ---------- 线 ---------- */
-  --line-1: rgba(60, 50, 36, 0.1);
-  --line-2: rgba(60, 50, 36, 0.18);
-  --line-3: rgba(60, 50, 36, 0.3);
-  --line-strong: rgba(40, 34, 26, 0.62);
+  --line-1: rgba(60, 52, 40, 0.09);
+  --line-2: rgba(60, 52, 40, 0.16);
+  --line-3: rgba(60, 52, 40, 0.28);
+  --line-strong: rgba(40, 34, 26, 0.58);
 
   /* ---------- 米白半透明文件夹（PP 磨砂） ---------- */
-  --cream-0: #fffdf8;
-  --cream-1: #f9f4ea;
-  --cream-2: #f4ecdf;
-  --cream-3: #eae0cc;
-  --cream-4: #dad0b8;
-  --cream-edge: rgba(150, 128, 92, 0.32);
-  --cream-glass: rgba(247, 241, 229, 0.58);
-  --frost-veil: rgba(249, 244, 234, 0.5);
+  --cream-0: #fffefa;
+  --cream-1: #faf7f0;
+  --cream-2: #f4efe4;
+  --cream-3: #ebe4d4;
+  --cream-4: #dcd4c0;
+  --cream-edge: rgba(146, 128, 98, 0.28);
+  --cream-glass: rgba(249, 245, 236, 0.54);
+  --frost-veil: rgba(251, 248, 242, 0.46);
 
   /* ---------- 磨砂 PP：面、边与磨砂层 ---------- */
-  --pp-hi: #fdfaf3;
-  --pp-face: #f3ecdb;
-  --pp-lo: #e9dfc9;
-  --pp-depth: #cfc1a6;
-  --pp-cut: rgba(255, 251, 242, 0.5);
-  --pp-edge: rgba(255, 253, 247, 0.96);
-  --pp-line: rgba(146, 118, 76, 0.42);
-  --frost-blur: 2.5px;
-  --frost-tint: rgba(243, 233, 213, 0.26);
+  --pp-hi: #fefdf9;
+  --pp-face: #f5f1e7;
+  --pp-lo: #ece5d5;
+  --pp-depth: #d4cab4;
+  --pp-cut: rgba(255, 253, 248, 0.62);
+  --pp-edge: rgba(255, 255, 255, 0.96);
+  --pp-line: rgba(146, 128, 98, 0.34);
+  --frost-blur: 3px;
+  --frost-tint: rgba(247, 242, 232, 0.26);
 
   /* ---------- 强调与语义 ---------- */
   --accent: #d1402a;
@@ -124,11 +124,11 @@
   --shadow-pin: 0 4px 12px rgba(45, 36, 22, 0.24), inset 0 2px 4px rgba(255, 255, 255, 0.5);
 
   /* ---------- 纸与投影 ---------- */
-  --paper: #fffdf9;
-  --paper-line: rgba(150, 128, 92, 0.3);
-  --paper-line-strong: rgba(146, 118, 76, 0.42);
-  --shadow-paper: 0 2px 5px rgba(84, 66, 40, 0.12), 0 12px 22px -12px rgba(84, 66, 40, 0.38);
-  --shadow-paper-lift: 0 3px 6px rgba(84, 66, 40, 0.1), 0 22px 36px -16px rgba(84, 66, 40, 0.42);
+  --paper: #ffffff;
+  --paper-line: rgba(146, 128, 98, 0.24);
+  --paper-line-strong: rgba(146, 128, 98, 0.34);
+  --shadow-paper: 0 1px 3px rgba(62, 52, 36, 0.08), 0 10px 20px -12px rgba(62, 52, 36, 0.22);
+  --shadow-paper-lift: 0 2px 6px rgba(62, 52, 36, 0.09), 0 18px 32px -14px rgba(62, 52, 36, 0.28);
 
   /* ---------- 动效 ---------- */
   --dur-instant: 90ms;

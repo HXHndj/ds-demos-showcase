@@ -75,7 +75,7 @@ export const pages: readonly PageEntry[] = [
     description: '站点的入口与当前可去的地方。',
     group: 'public',
     access: { kind: 'public' },
-    width: 'default',
+    width: 'wide',
     availability: 'ready',
   },
   {
@@ -107,7 +107,7 @@ export const pages: readonly PageEntry[] = [
     description: '作品内容、作者、模型声明与相关入口。',
     group: 'public',
     access: { kind: 'public' },
-    width: 'default',
+    width: 'wide',
     availability: 'ready',
   },
   {
@@ -273,7 +273,7 @@ export const pages: readonly PageEntry[] = [
     description: '自己的收藏夹列表。',
     group: 'me',
     access: { kind: 'auth' },
-    width: 'narrow',
+    width: 'wide',
     availability: 'ready',
     nav: { area: 'user', label: '收藏夹', order: 20 },
   },

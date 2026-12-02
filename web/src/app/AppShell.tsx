@@ -40,8 +40,16 @@ export function AppShell() {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (location.pathname === '/') {
-      document.body.setAttribute('data-view', 'home');
+    const view =
+      location.pathname === '/'
+        ? 'home'
+        : location.pathname === '/demos'
+          ? 'demos'
+          : location.pathname === '/explore'
+            ? 'explore'
+            : null;
+    if (view) {
+      document.body.setAttribute('data-view', view);
     } else {
       document.body.removeAttribute('data-view');
     }
