@@ -15,13 +15,14 @@ import {
   type DemoDetail,
 } from '@/api';
 import {
+  BackPillButton,
   DemoDownload,
+  DemoHeader,
   DemoPreview,
   FactRow,
   ModelDeclaration,
   moderationBanner,
   OffsiteBlock,
-  PaperThumb,
 } from '@/features/demo/detail-sections';
 import { DemoTimeline } from '@/features/demo/timeline-section';
 import { CollectionControls } from '@/features/collections/collection-controls';
@@ -136,11 +137,7 @@ export function DemoDetailPage() {
 
   return (
     <Page hideHeader={Boolean(activeDemo)} title={activeDemo ? undefined : title}>
-      <div className="mb-3">
-        <Button type="button" inline onClick={goBack}>
-          ← 返回上一页
-        </Button>
-      </div>
+      <BackPillButton onClick={goBack} />
 
       {isPending && <Skeleton lines={4} lineHeight="h-8" />}
 
@@ -168,50 +165,7 @@ export function DemoDetailPage() {
       {activeDemo && (
         <article className={styles.detailLayout + (wideStage ? ' ' + styles.detailLayoutWide : '')}>
           <div className="min-w-0">
-            <header className={styles.demoHead}>
-              <div className="flex min-w-0 items-center gap-4">
-                {activeDemo.coverUrl ? <PaperThumb coverUrl={activeDemo.coverUrl} /> : null}
-                <div className="min-w-0 flex-1">
-                  <p className="pp-mono-label m-0 mb-1.5 text-[var(--ink-4)]">
-                    {activeDemo.classifications[0]?.label ?? '作品'} · {activeDemo.demoType}
-                  </p>
-                  <h1 className={styles.demoHeadTitle}>{title}</h1>
-                  <p className="m-0 mt-2 text-[13px] text-[var(--ink-3)]">
-                    作者{' '}
-                    {activeDemo.author.username ? (
-                      <Link to={'/u/' + activeDemo.author.username} className={styles.textLink}>
-                        {activeDemo.author.displayName || activeDemo.author.username}
-                      </Link>
-                    ) : (
-                      activeDemo.author.displayName || '（未知作者）'
-                    )}
-                    {' · '}
-                    <span className={styles.mono}>
-                      {activeDemo.publishedAt
-                        ? `发布 ${formatDay(activeDemo.publishedAt)}`
-                        : `创建于 ${formatDay(activeDemo.createdAt)}`}
-                      {activeDemo.updatedAt !== activeDemo.createdAt &&
-                        ` · 更新 ${formatDay(activeDemo.updatedAt)}`}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <RatingBlock slug={slug} demo={activeDemo} />
-                <div className="flex flex-wrap items-center gap-2">
-                  <CollectionControls slug={slug} />
-                  {activeDemo.canEdit ? (
-                    <Link
-                      to={`/demos/${encodeURIComponent(slug)}/edit`}
-                      className={styles.pillLinkSm}
-                    >
-                      编辑作品
-                    </Link>
-                  ) : null}
-                </div>
-              </div>
-            </header>
+            <DemoHeader demo={activeDemo} title={title} formatDay={formatDay} />
 
             {activeDemo.canEdit && activeDemo.moderationState !== 'approved' ? (
               <p
@@ -252,21 +206,54 @@ export function DemoDetailPage() {
             ) : null}
 
             {activeDemo.viewCount > 0 || activeDemo.downloadCount > 0 ? (
-              <p className={styles.headStats}>
-                浏览 {activeDemo.viewCount.toLocaleString('zh-CN')} 次 · 下载{' '}
-                {activeDemo.downloadCount.toLocaleString('zh-CN')} 次
-              </p>
+              <div className={styles.statsBar}>
+                <p className="m-0">
+                  浏览 {activeDemo.viewCount.toLocaleString('zh-CN')} 次 · 下载{' '}
+                  {activeDemo.downloadCount.toLocaleString('zh-CN')} 次
+                </p>
+              </div>
             ) : null}
 
-            <section className="mt-5 flex flex-col gap-2">
-              <h2 className={styles.stageTitle}>简介</h2>
-              <p className={'m-0 ' + styles.descText}>
-                {activeDemo.description ?? '作者没有填写简介。'}
-              </p>
+            <section
+              className={`pp-filed mt-5 ${styles.descSheet}`}
+              aria-labelledby="demo-desc-heading"
+            >
+              <h2 id="demo-desc-heading" className="pp-filed__ear pp-ear pp-ear--start">
+                简介
+              </h2>
+              <div className="pp-filed__body">
+                <p className="m-0 whitespace-pre-line text-[15px] leading-[1.85] text-[var(--ink-2)]">
+                  {activeDemo.description ?? '作者没有填写简介。'}
+                </p>
+              </div>
             </section>
           </div>
 
-          <aside className="min-w-0" aria-label="档案附页">
+          <aside className={'min-w-0 ' + styles.detailSide} aria-label="档案附页">
+            <section
+              className={`pp-filed ${styles.actionSheet}`}
+              aria-labelledby="demo-actions-heading"
+            >
+              <h2 id="demo-actions-heading" className="pp-filed__ear pp-ear pp-ear--start">
+                评分与收藏
+              </h2>
+              <div className="pp-filed__body">
+                <RatingBlock slug={slug} demo={activeDemo} />
+                <div className="my-3.5 h-px bg-[rgba(146,128,98,0.22)]" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <CollectionControls slug={slug} />
+                  {activeDemo.canEdit ? (
+                    <Link
+                      to={`/demos/${encodeURIComponent(slug)}/edit`}
+                      className={styles.pillLinkSm}
+                    >
+                      编辑作品
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
             <section className="pp-filed">
               <h2 className="pp-filed__ear pp-ear pp-ear--start">档案信息</h2>
               <div className="pp-filed__body">
@@ -351,7 +338,7 @@ function RatingBlock({ slug, demo }: { slug: string; demo: DemoDetail }) {
   const { average, count, mine } = demo.rating;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <div className="flex flex-col gap-2">
       <Rating
         label="给这个作品打分"
         value={mine ?? 0}
@@ -359,9 +346,9 @@ function RatingBlock({ slug, demo }: { slug: string; demo: DemoDetail }) {
         disabled={rate.isPending}
         showValueText
       />
-      <span className={'text-xs ' + styles.muted + ' ' + styles.mono}>
+      <p className={'m-0 text-xs text-[var(--ink-4)] ' + styles.mono}>
         {count > 0 ? `平均 ${average.toFixed(2)} 分，${count} 人评过` : '还没有人评分'}
-      </span>
+      </p>
       {error ? (
         <span role="alert" className={styles.fieldError}>
           {error}

@@ -78,7 +78,7 @@ export function CollectionControls({ slug }: { slug: string }) {
 
   if (me === null) {
     return (
-      <span className="text-[13px] text-[var(--ink-4)]">
+      <span className="text-[13px] text-[var(--ink-3)]">
         登录后可收藏。
         <Link
           className={'ml-1.5 ' + shared.textLink}
@@ -137,7 +137,21 @@ export function CollectionControls({ slug }: { slug: string }) {
       </Button>
 
       <details className="relative">
-        <summary className={shared.collectPickerTrigger}>加入指定夹</summary>
+        <summary className={shared.collectPickerTrigger}>
+          <span>加入指定夹</span>
+          <svg
+            className="h-3 w-3 shrink-0 text-[var(--ink-4)]"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 4.5l3 3 3-3" />
+          </svg>
+        </summary>
         <div className={shared.collectPickerPopover}>
           {custom.length === 0 ? (
             <p className="m-0 text-xs text-[var(--ink-4)]">

@@ -3,48 +3,22 @@
    ========================================================================== */
 
 /* ---------- 标题与排版 ---------- */
-.serifTitle {
-  font-family: var(--font-serif);
-  letter-spacing: 0.02em;
-}
-
-.displayTitle {
-  font-family: var(--font-display);
-}
-
-.stageTitle {
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--ink-4);
-  letter-spacing: 0.02em;
-}
-
 .mono,
-.headStats,
+.statsBar,
 .timelineTime,
 .revMeta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.muted {
-  color: var(--ink-4);
-}
-
 /* ---------- 面板与附页 ---------- */
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--line-1);
-  border-radius: var(--r-lg);
-  padding: var(--sp-4);
-}
-
-.sheet,
 .offsite {
-  background: var(--paper);
-  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #fdfbf6 0%, var(--paper) 36px, var(--paper) 100%);
+  border: 1px solid var(--pp-line);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-paper);
+  box-shadow:
+    inset 0 1px 0 var(--pp-edge),
+    var(--shadow-paper);
   padding: var(--sp-4) 20px;
 }
 
@@ -113,18 +87,6 @@
   color: var(--success);
   background: var(--success-soft);
   border-color: color-mix(in oklab, var(--success) 26%, transparent);
-}
-
-.badgeWarn {
-  color: var(--warn);
-  background: var(--warn-soft);
-  border-color: color-mix(in oklab, var(--warn) 26%, transparent);
-}
-
-.badgeDanger {
-  color: var(--danger);
-  background: var(--danger-soft);
-  border-color: color-mix(in oklab, var(--danger) 26%, transparent);
 }
 
 .badgeInfo {
@@ -258,8 +220,9 @@
 }
 
 .paperThumb {
-  width: 76px;
-  height: 51px;
+  width: 92px;
+  height: 62px;
+  border-radius: 8px;
 }
 
 .thumbSm {
@@ -352,12 +315,50 @@
 }
 
 /* ==========================================================================
-   作品详情页专属样式（两栏 + 16:9 磨砂 PP 舞台 + 宽屏切换）
+   作品详情页专属样式（两栏 + 磨砂 PP 档案头/附页 + 16:9 运行台 + 宽屏切换）
    ========================================================================== */
+.backPill.backPill {
+  padding: 0 16px 0 12px;
+  border-color: var(--pp-line);
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.92) 0%, rgba(245, 241, 231, 0.86) 100%);
+  font-size: var(--fs-small);
+  box-shadow:
+    inset 0 1px 0 var(--pp-edge),
+    inset 0 -4px 10px rgba(186, 166, 136, 0.08),
+    0 1px 2px rgba(62, 50, 34, 0.06),
+    0 10px 22px -14px rgba(62, 50, 34, 0.24);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.backPill.backPill:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff 0%, var(--pp-hi) 100%);
+  border-color: rgba(146, 128, 98, 0.56);
+  box-shadow:
+    inset 0 1px 0 var(--pp-edge),
+    0 2px 4px rgba(62, 50, 34, 0.07),
+    0 12px 24px -14px rgba(62, 50, 34, 0.28);
+}
+
+.backIcon {
+  color: var(--ink-3);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.backPill.backPill:hover:not(:disabled) .backIcon {
+  color: var(--ink-1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .backPill.backPill:hover:not(:disabled) .backIcon {
+    transform: translateX(-2px);
+  }
+}
+
 .detailLayout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px 40px;
+  gap: 28px 36px;
   align-items: start;
 }
 
@@ -371,24 +372,91 @@
   }
 }
 
-.demoHead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line-2);
+/* 左上磨砂 PP 档案标题夹 & 右栏交互附页共享磨砂材质 */
+.demoHeadFolder .demoHeadEar {
+  --ear-fill: #fbf8f1;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.demoHeadCard,
+.detailSide .actionSheet :global(.pp-filed__body) {
+  border-color: var(--pp-line);
+  background:
+    linear-gradient(
+      116deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.34) 46%,
+      rgba(255, 255, 255, 0.05) 54%,
+      transparent 64%
+    ),
+    linear-gradient(160deg, #fbf8f1 0%, var(--pp-face) 64%, var(--pp-lo) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--pp-edge),
+    inset 0 -10px 18px rgba(178, 162, 134, 0.09),
+    var(--shadow-paper);
+}
+
+.demoHeadCard {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px;
+  border: 1px solid var(--pp-line);
+  border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg);
+}
+
+.demoHeadCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: 0.045;
+  pointer-events: none;
 }
 
 .demoHeadTitle {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 32px;
+  font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.22;
   letter-spacing: 0.02em;
   color: var(--ink-1);
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+
+/* 右栏与简介档案附页统一磨砂 PP 文件夹质感 */
+.detailSide :global(.pp-filed__ear),
+.descSheet :global(.pp-filed__ear) {
+  --ear-fill: #f7f2e7;
+  background: linear-gradient(180deg, var(--pp-hi) 0%, #f7f2e7 100%);
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+
+.detailSide :global(.pp-filed__body),
+.descSheet :global(.pp-filed__body) {
+  border-color: var(--pp-line);
+  background: linear-gradient(180deg, #fdfbf6 0%, var(--paper) 28px, var(--paper) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--pp-edge),
+    var(--shadow-paper);
+}
+
+.detailSide .actionSheet {
+  z-index: 4;
+}
+
+.detailSide .actionSheet :global(.pp-filed__ear) {
+  --ear-fill: #f8f3e8;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f3e8 100%);
+  color: var(--ink-1);
+  font-weight: 600;
 }
 
 /* ---------- 收藏浮层与舞台顶栏胶囊 ---------- */
@@ -396,7 +464,8 @@
 .stageLink {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line-2);
+  gap: 5px;
+  border: 1px solid var(--pp-line);
   border-radius: var(--r-pill);
   background: var(--surface-veil);
   font-weight: 500;
@@ -414,6 +483,8 @@
   height: 30px;
   padding: 0 11px;
   font-size: var(--fs-small);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(62, 50, 34, 0.05);
   list-style: none;
   user-select: none;
 }
@@ -438,22 +509,15 @@
 
 .collectPickerPopover {
   position: absolute;
-  right: 0;
+  left: 0;
   top: calc(100% + 6px);
   z-index: 20;
-  width: min(240px, calc(100vw - 32px));
+  width: min(230px, calc(100vw - 48px));
   padding: 10px 12px;
-  border: 1px solid var(--paper-line-strong);
+  border: 1px solid var(--pp-line);
   border-radius: var(--r-md);
   background: var(--paper);
   box-shadow: var(--shadow-pop);
-}
-
-@media (max-width: 639px) {
-  .collectPickerPopover {
-    left: 0;
-    right: auto;
-  }
 }
 
 @media (max-width: 1023px) {
@@ -462,18 +526,16 @@
   }
 }
 
-.headStats {
-  margin: 10px 0 0;
+.statsBar {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.88) 0%, rgba(245, 241, 231, 0.68) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84);
   font-size: var(--fs-caption);
   letter-spacing: 0.06em;
   color: var(--ink-4);
-}
-
-.descText {
-  font-size: 15px;
-  line-height: 1.85;
-  color: var(--ink-2);
-  white-space: pre-line;
 }
 
 /* ---------- 档案附页事实行 / 确认框 / 相关 / 动态 / 申诉 / 版本 ---------- */
@@ -492,22 +554,6 @@
 .factRow:last-child {
   padding-bottom: 0;
   border-bottom: none;
-}
-
-.factLabel {
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--ink-4);
-}
-
-.factValue {
-  font-size: var(--fs-body);
-  color: var(--ink-2);
-}
-
-.factNote {
-  font-size: var(--fs-caption);
-  color: var(--ink-4);
 }
 
 .chip {
@@ -583,6 +629,7 @@
   line-height: var(--lh-snug);
 }
 
+.factNote,
 .relatedMeta,
 .timelineTime,
 .revMeta {

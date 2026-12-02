@@ -5,6 +5,80 @@ import type { DemoDetail } from '@/api';
 import { FolderShell } from '@/features/demo/folder-shape';
 import styles from '@/routes/detail-pages.module.css';
 
+export function BackPillButton({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="mb-4">
+      <Button type="button" onClick={onClick} className={styles.backPill}>
+        <svg
+          className={'h-3.5 w-3.5 shrink-0 ' + styles.backIcon}
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 3.5L5.5 8 10 12.5" />
+        </svg>
+        <span>返回上一页</span>
+      </Button>
+    </div>
+  );
+}
+
+/** 详情页左上磨砂 PP 档案标题夹：耳签标出分类与形态，内页放纸片封面、衬线题名与作者日期。 */
+export function DemoHeader({
+  demo,
+  title,
+  formatDay,
+}: {
+  demo: DemoDetail;
+  title: string;
+  formatDay: (iso: string) => string;
+}) {
+  return (
+    <header className={`pp-filed ${styles.demoHeadFolder}`}>
+      <p className={`pp-filed__ear pp-ear pp-ear--start ${styles.demoHeadEar}`}>
+        <span>{demo.classifications[0]?.label ?? '作品档案'}</span>
+        <span className="opacity-55" aria-hidden="true">
+          ·
+        </span>
+        <span className={styles.mono}>{demo.demoType}</span>
+      </p>
+      <div className={styles.demoHeadCard}>
+        <div className="relative z-[1] flex min-w-0 items-center gap-4">
+          {demo.coverUrl ? <PaperThumb coverUrl={demo.coverUrl} /> : null}
+          <div className="min-w-0 flex-1">
+            <h1 className={styles.demoHeadTitle}>{title}</h1>
+            <p className="m-0 mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] text-[var(--ink-3)]">
+              <span>
+                作者{' '}
+                {demo.author.username ? (
+                  <Link to={'/u/' + demo.author.username} className={styles.textLink}>
+                    {demo.author.displayName || demo.author.username}
+                  </Link>
+                ) : (
+                  demo.author.displayName || '（未知作者）'
+                )}
+              </span>
+              <span className="text-[var(--ink-5)]" aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.mono}>
+                {demo.publishedAt
+                  ? `发布 ${formatDay(demo.publishedAt)}`
+                  : `创建于 ${formatDay(demo.createdAt)}`}
+                {demo.updatedAt !== demo.createdAt && ` · 更新 ${formatDay(demo.updatedAt)}`}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export interface DemoPreviewProps {
   slug: string;
   coverUrl?: string | null;
@@ -52,7 +126,7 @@ export function DemoPreview({
   return (
     <section className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className={styles.stageTitle}>预览</h2>
+        <h2 className="m-0 text-[13px] font-medium tracking-[0.02em] text-[var(--ink-4)]">预览</h2>
       </div>
       <div ref={frameRef} className="pp-stage-frame">
         <div className="pp-stage-frame__shape-wrap" aria-hidden="true">
@@ -113,8 +187,10 @@ export function DemoPreview({
 /** 外链作品入口：没有本站内容，给明确的外跳按钮而不嵌 iframe。 */
 export function OffsiteBlock({ slug }: { slug: string }) {
   return (
-    <section className={'mt-4 space-y-2 ' + styles.offsite}>
-      <h2 className={styles.stageTitle}>作品在外部站点</h2>
+    <section className={'mt-5 space-y-2 ' + styles.offsite}>
+      <h2 className="m-0 text-[13px] font-medium tracking-[0.02em] text-[var(--ink-4)]">
+        作品在外部站点
+      </h2>
       <p className="m-0 text-sm text-[var(--ink-3)]">
         这类作品的内容不在本站，点下面的按钮会跳转到作者提供的地址。
       </p>
@@ -171,8 +247,8 @@ export function PaperThumb({ coverUrl }: { coverUrl: string }) {
 export function FactRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={styles.factRow}>
-      <span className={styles.factLabel}>{label}</span>
-      <div className={styles.factValue}>{children}</div>
+      <span className="text-[13px] font-medium text-[var(--ink-4)]">{label}</span>
+      <div className="text-sm text-[var(--ink-2)]">{children}</div>
     </div>
   );
 }
