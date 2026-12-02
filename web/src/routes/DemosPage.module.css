@@ -31,6 +31,195 @@
   margin-top: 18px;
 }
 
+/* ---------- 顶部精选展窗（磨砂 PP 档案夹大窗 + 下方联排小卡） ---------- */
+.showcase {
+  min-width: 0;
+}
+
+.stageFrame {
+  position: relative;
+  width: 100%;
+  padding: calc(var(--tab-h, 34px) + 16px) 22px 20px;
+}
+
+.stageStatusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+.stageStatusDot[data-paused='true'] {
+  background: var(--ink-5);
+  box-shadow: none;
+}
+
+.stageGrid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.stageMedia {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    var(--shadow-paper);
+  text-decoration: none;
+  transition: box-shadow var(--dur-base) ease;
+}
+
+.stageMedia:hover {
+  box-shadow: var(--shadow-paper-lift);
+}
+
+.stageSlideAnim {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: showcaseFade 260ms var(--ease-out);
+}
+
+.stageSlideAnim img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms var(--ease-out);
+}
+
+.stageMedia:hover .stageSlideAnim img {
+  transform: scale(1.02);
+}
+
+.stageTitle {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: showcaseFade 240ms var(--ease-out);
+}
+
+.showcase .stageNavBtn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--r-pill);
+}
+
+.showcase .stageProgressBtn {
+  flex: 1 1 0;
+  max-width: 56px;
+  height: 18px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-decoration: none;
+}
+
+.showcase .stageProgressBtn:hover:not(:disabled) {
+  background: transparent;
+}
+
+.stageProgressBar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--line-2);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.showcase .stageProgressBtn:hover .stageProgressBar {
+  background: var(--line-3);
+}
+
+.showcase .stageProgressBtn[data-active='true'] .stageProgressBar {
+  background: var(--signal);
+}
+
+.showcaseRec {
+  border-color: var(--pp-line);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.88), rgba(245, 241, 231, 0.68));
+}
+
+.recCardActive,
+.showcase .guestCard[data-active='true'] {
+  border-color: var(--signal);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--signal),
+    var(--shadow-card);
+}
+
+.showcase .guestCard {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink-1);
+  text-align: left;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.showcase .guestCard:hover:not(:disabled) {
+  border-color: var(--line-2);
+  background: var(--paper);
+}
+
+@keyframes showcaseFade {
+  from {
+    opacity: 0.4;
+    transform: scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 860px) {
+  .stageFrame {
+    padding: calc(var(--tab-h, 30px) + 12px) 14px 14px;
+  }
+
+  .stageGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageSlideAnim,
+  .stageTitle {
+    animation: none;
+  }
+}
+
 /* ---------- 无框单基线工具条：左侧形态胶囊 + 右侧排序与搜索 ---------- */
 .toolbar {
   display: flex;

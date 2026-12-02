@@ -1,7 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { listRecommendations } from '@/api';
+import { listRecommendations, type DemoSummary } from '@/api';
 import shared from '@/routes/public-pages.module.css';
+
+export interface RecommendationStripProps {
+  /** 由外层容器直接传入已加载的推荐项；省略时组件自行查询。 */
+  items?: readonly DemoSummary[];
+  /** 当前在顶部轮播大窗中展示的作品 slug，用于高亮对应卡片。 */
+  activeSlug?: string;
+  /** 悬停或聚焦卡片时通知顶部轮播大窗切换展示项。 */
+  onFocusItem?: (slug: string) => void;
+  /** 可选容器附加样式类。 */
+  className?: string;
+  /** 可选卡片激活态样式类。 */
+  activeCardClassName?: string;
+}
+
+/** 共享推荐列表查询：统一 queryKey 与缓存策略，避免页面内重复请求。 */
+export function useRecommendations(enabled = true) {
+  return useQuery({
+    queryKey: ['recommendations'],
+    queryFn: async () => {
+      const res = await listRecommendations({ limit: 6 });
+      if (res.status !== 200) throw new Error(`推荐加载失败（HTTP ${res.status}）`);
+      return res.data.items;
+    },
+    // 现算的改动频次很低：浏览一件作品就可能改一次排序，但那不值得每次进列表页都重算。
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    enabled,
+  });
+}
 
 /**
  * 「为你推荐」条。
@@ -13,49 +42,63 @@ import shared from '@/routes/public-pages.module.css';
  * 放在列表页顶部而不是详情页：详情页已经有「相关作品」，那是「这件作品旁边有什么」，
  * 这里是「你可能会想看的」，两件事，别塞进同一个区块。
  */
-export function RecommendationStrip() {
-  const query = useQuery({
-    queryKey: ['recommendations'],
-    queryFn: async () => {
-      const res = await listRecommendations({ limit: 6 });
-      if (res.status !== 200) throw new Error(`推荐加载失败（HTTP ${res.status}）`);
-      return res.data.items;
-    },
-    // 现算的改动频次很低：浏览一件作品就可能改一次排序，但那不值得每次进列表页都重算。
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  });
+export function RecommendationStrip({
+  items: controlledItems,
+  activeSlug,
+  onFocusItem,
+  className,
+  activeCardClassName,
+}: RecommendationStripProps = {}) {
+  const query = useRecommendations(controlledItems === undefined);
 
-  const items = query.data ?? [];
-  if (query.isError || items.length === 0) return null;
+  const items = controlledItems ?? (query.isError ? [] : (query.data ?? []));
+  if (items.length === 0) return null;
 
   return (
-    <section className={shared.rec} aria-labelledby="recommendation-heading">
+    <section
+      className={className ? `${shared.rec} ${className}` : shared.rec}
+      aria-labelledby="recommendation-heading"
+    >
       <div className={shared.recHead}>
         <h2 id="recommendation-heading" className={shared.recTitle}>
           为你推荐
         </h2>
       </div>
       <ul className={shared.recList}>
-        {items.map((item) => (
-          <li key={item.slug}>
-            <Link to={`/demos/${item.slug}`} className={shared.recCard}>
-              {item.coverUrl ? (
-                <span className={shared.thumbSm}>
-                  <img src={item.coverUrl} alt="" decoding="async" />
-                </span>
-              ) : null}
-              <span className={shared.recBody}>
-                <span className={shared.recName}>{item.title}</span>
-                {item.classifications.length > 0 ? (
-                  <span className={shared.recMeta}>
-                    {item.classifications.map((c) => c.label).join(' · ')}
+        {items.map((item) => {
+          const isActive = Boolean(activeSlug && item.slug === activeSlug);
+          const cardClass =
+            isActive && activeCardClassName
+              ? `${shared.recCard} ${activeCardClassName}`
+              : shared.recCard;
+          return (
+            <li key={item.slug}>
+              <Link
+                to={`/demos/${item.slug}`}
+                className={cardClass}
+                data-active={isActive ? 'true' : undefined}
+                onMouseEnter={() => onFocusItem?.(item.slug)}
+                onFocus={() => onFocusItem?.(item.slug)}
+              >
+                {item.coverUrl ? (
+                  <span className={shared.thumbSm}>
+                    <img src={item.coverUrl} alt="" decoding="async" />
                   </span>
-                ) : null}
-              </span>
-            </Link>
-          </li>
-        ))}
+                ) : (
+                  <span className={shared.thumbSmEmpty} aria-hidden="true" />
+                )}
+                <span className={shared.recBody}>
+                  <span className={shared.recName}>{item.title ?? '（无标题）'}</span>
+                  {item.classifications.length > 0 ? (
+                    <span className={shared.recMeta}>
+                      {item.classifications.map((c) => c.label).join(' · ')}
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

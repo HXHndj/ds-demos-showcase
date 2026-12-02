@@ -13,7 +13,7 @@ import {
 } from '@/components/ui';
 import { Page } from '@/components/layout/page';
 import { DemoCard } from '@/features/demo/demo-card';
-import { RecommendationStrip } from '@/features/demo/recommendation-strip';
+import { DemosFeaturedShowcase } from '@/features/demo/DemosFeaturedShowcase';
 import shared from './public-pages.module.css';
 import styles from './DemosPage.module.css';
 import {
@@ -260,9 +260,12 @@ export function DemosPage() {
       description={(q ? `搜索「${q}」，` : '') + SORT_NOTES[sort]}
       actions={data ? <span className={styles.headerMeta}>共 {data.total} 件</span> : undefined}
     >
-      {/* 推荐条自己决定渲不渲染：未登录、没有种子、读失败都整块不出。 */}
+      {/* 顶部精选展窗 + 为你推荐条：仅复用当页列表与推荐查询，不额外触发 listDemos。 */}
       <div className={styles.recSlot}>
-        <RecommendationStrip />
+        <DemosFeaturedShowcase
+          pageDemos={data?.items ?? []}
+          showCarousel={!q && activeFacets === 0 && page === 1}
+        />
       </div>
 
       {/* 无框单基线工具条：左侧形态快捷胶囊 + 右侧排序与搜索。 */}
