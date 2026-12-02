@@ -5,6 +5,8 @@ import { Button, EmptyState, ErrorState, Input, Skeleton } from '@/components/ui
 import { Page } from '@/components/layout/page';
 import { createCollection, listCollections } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
+import styles from './workspace-pages.module.css';
+import meStyles from './workspace-me.module.css';
 
 /**
  * 我的收藏夹（#438 / COL-003、COL-004、COL-009）。
@@ -61,7 +63,7 @@ export function CollectionsPage() {
       description="默认收藏夹始终私有；自定义夹可以选择公开，公开后访客可读（但不能写）。"
     >
       <form
-        className="mt-4 flex flex-wrap items-end gap-2"
+        className={`${styles.panel} mt-4 flex flex-wrap items-end gap-2`}
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = name.trim();
@@ -73,7 +75,7 @@ export function CollectionsPage() {
         }}
       >
         <label className="min-w-48 flex-1 text-sm">
-          <span className="text-gray-500">新建收藏夹</span>
+          <span className="text-[var(--ink-3)]">新建收藏夹</span>
           <Input
             fullWidth
             className="mt-1"
@@ -89,7 +91,7 @@ export function CollectionsPage() {
       </form>
 
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className={`${styles.fieldError} mt-2`}>
           {error}
         </p>
       ) : null}
@@ -118,35 +120,61 @@ export function CollectionsPage() {
       ) : null}
 
       {items.length > 0 ? (
-        <ul className="mt-6 list-none space-y-3 p-0">
-          {[defaultCollection, ...custom].filter(Boolean).map((collection) =>
-            collection ? (
+        <ul className={`${meStyles.folderGrid} mt-6`}>
+          {(defaultCollection ? [defaultCollection, ...custom] : custom).map((collection) => {
+            const ordinal = collection.isDefault ? null : custom.indexOf(collection) + 1;
+            // 夹口露出的纸页是纯装饰（列表接口没有封面字段）：0 件露空夹口，最多画 3 张。
+            const sheetCount = Math.min(3, collection.itemCount);
+            return (
               <li key={collection.id}>
-                <Link
-                  to={'/me/collections/' + collection.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 text-inherit no-underline hover:border-gray-300"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-gray-900">
+                <Link to={'/me/collections/' + collection.id} className={meStyles.folderCard}>
+                  <span className={meStyles.folderTab}>
+                    {collection.isDefault
+                      ? `默认夹 · ${collection.itemCount} 件`
+                      : `夹 · ${String(ordinal).padStart(2, '0')} · ${collection.itemCount} 件`}
+                  </span>
+                  {sheetCount > 0 ? (
+                    <div
+                      className={`${meStyles.folderSheets} relative mx-4 mt-2 h-7`}
+                      aria-hidden="true"
+                    >
+                      {Array.from({ length: sheetCount }, (_, i) => (
+                        <span key={i} className={meStyles.folderSheet} />
+                      ))}
+                    </div>
+                  ) : null}
+                  <div className={`${meStyles.folderCover} mt-2`}>
+                    <p className={meStyles.folderName}>
                       {collection.name}
                       {collection.isDefault ? (
-                        <span className="ml-2 text-xs text-gray-500">默认</span>
+                        <span className="ml-2 text-xs font-normal text-[var(--ink-3)]">默认</span>
                       ) : null}
                     </p>
                     {collection.description ? (
-                      <p className="mt-1 truncate text-sm text-gray-500">
-                        {collection.description}
-                      </p>
+                      <p className={`${meStyles.folderDesc} mt-1`}>{collection.description}</p>
                     ) : null}
-                  </div>
-                  <div className="flex flex-none items-center gap-3 text-xs text-gray-500">
-                    <span>{collection.visibility === 'public' ? '公开' : '私密'}</span>
-                    <span>{collection.itemCount} 件</span>
+                    <div className={`${meStyles.folderFoot} mt-3`}>
+                      {collection.isDefault ? (
+                        <span className={`${styles.badge} ${styles.badgeNeutral}`}>默认</span>
+                      ) : null}
+                      <span
+                        className={
+                          collection.visibility === 'public'
+                            ? `${styles.badge} ${styles.badgeInfo}`
+                            : `${styles.badge} ${styles.badgeNeutral}`
+                        }
+                      >
+                        {collection.visibility === 'public' ? '公开' : '私密'}
+                      </span>
+                      <span className={`${styles.mono} ${styles.muted} ml-auto`}>
+                        {collection.itemCount} 件
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </li>
-            ) : null,
-          )}
+            );
+          })}
         </ul>
       ) : null}
     </Page>

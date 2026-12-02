@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorState, Skeleton, Textarea } from '@/components
 import { Page } from '@/components/layout/page';
 import { listAdminAppeals, reviewAdminAppeal } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
+import styles from './workspace-pages.module.css';
 
 /** 申诉裁决（#463）：列表 + 通过（恢复作品）/ 驳回（维持移除）。 */
 export function AdminAppealsPage() {
@@ -82,7 +83,7 @@ export function AdminAppealsPage() {
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className={`${styles.fieldError} mt-3`}>
           {error}
         </p>
       ) : null}
@@ -95,22 +96,18 @@ export function AdminAppealsPage() {
 
       <ul className="mt-4 list-none space-y-3 p-0">
         {items.map((item) => (
-          <li
-            key={item.id}
-            data-appeal-id={item.id}
-            className="rounded-lg border border-gray-200 p-4"
-          >
-            <Link className="font-medium underline" to={'/demos/' + item.demoSlug}>
+          <li key={item.id} data-appeal-id={item.id} className={styles.sheet}>
+            <Link className={`${styles.rowTitle} hover:underline`} to={'/demos/' + item.demoSlug}>
               {item.demoTitle || item.demoSlug}
             </Link>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className={`${styles.mono} ${styles.muted} mt-1`}>
               {item.authorName || '（未知作者）'} ·{' '}
               {new Date(item.createdAt).toLocaleString('zh-CN', { hour12: false })}
             </p>
-            <p className="mt-2 text-sm">申诉说明：{item.reason}</p>
+            <p className="mt-2 text-sm text-[var(--ink-2)]">申诉说明：{item.reason}</p>
 
             <label className="mt-3 block text-sm">
-              <span className="text-gray-500">裁决说明（可选，给作者看）</span>
+              <span className="text-[var(--ink-3)]">裁决说明（可选，给作者看）</span>
               <Textarea
                 className="mt-1"
                 rows={2}

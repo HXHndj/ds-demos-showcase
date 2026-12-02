@@ -5,6 +5,7 @@ import { Page } from '@/components/layout/page';
 import { listMyDemos, type ListMyDemosParams, type MyDemoList, type MyDemoSummary } from '@/api';
 import { returnToParam } from '@/lib/return-to';
 import { useAuth } from '@/features/auth/AuthContext';
+import styles from './workspace-pages.module.css';
 
 /**
  * 我的作品。
@@ -144,6 +145,31 @@ const DETAIL_OR_PREVIEW: Record<string, string> = {
 };
 
 /**
+ * 标签 → 徽章色调。取色只查这张表（按「下一步谁来动」定色），不写生命周期字段比较；
+ * 表里没有的标签（新增状态）回落中性——宁可安静，也不要误报一个动作色。
+ */
+type BadgeTone = 'success' | 'warn' | 'danger' | 'neutral';
+
+const BADGE_TONE: Record<string, BadgeTone> = {
+  已上线: 'success',
+  '已上线 · 新版本待审': 'warn',
+  '已上线 · 新版本被驳回': 'danger',
+  已下架: 'neutral',
+  '已下架（违规）': 'danger',
+  待审核: 'warn',
+  被驳回: 'danger',
+  '已通过审核 · 等待发布': 'warn',
+  已删除: 'neutral',
+};
+
+const BADGE_CLASS: Record<BadgeTone, string> = {
+  success: `${styles.badge} ${styles.badgeSuccess}`,
+  warn: `${styles.badge} ${styles.badgeWarn}`,
+  danger: `${styles.badge} ${styles.badgeDanger}`,
+  neutral: `${styles.badge} ${styles.badgeNeutral}`,
+};
+
+/**
  * 把生命周期 × 审核态 × 软删折成一句人话。
  *
  * 顺序是有意的：软删最先判——它压过其它三个字段（软删不改 lifecycle_state，
@@ -211,16 +237,13 @@ export function MyDemosPage() {
       title="我的作品"
       description="草稿与待审的点标题看预览；已上线的点标题看读者看到的页面。"
       actions={
-        <Link
-          to="/submit"
-          className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-700"
-        >
+        <Link to="/submit" className={`${styles.pillLink} ${styles.pillLinkPrimary}`}>
           投新作品
         </Link>
       }
     >
-      <div className="mt-6 flex items-center gap-2">
-        <label htmlFor="my-demos-state" className="text-sm text-gray-600">
+      <div className={`${styles.panel} ${styles.toolbar} mt-6`}>
+        <label htmlFor="my-demos-state" className="text-sm text-[var(--ink-2)]">
           状态
         </label>
         <Select
@@ -258,10 +281,7 @@ export function MyDemosPage() {
           title="还没有投稿过作品"
           description="投一件试试：支持 zip 包（根目录要有 index.html）或单个 HTML / SVG 文件。"
           action={
-            <Link
-              to="/submit"
-              className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-700"
-            >
+            <Link to="/submit" className={`${styles.pillLink} ${styles.pillLinkPrimary}`}>
               去投稿
             </Link>
           }
@@ -269,46 +289,43 @@ export function MyDemosPage() {
       ) : null}
 
       {data && data.items.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-gray-200">
+        <ul className={`${styles.rowList} mt-4`}>
           {data.items.map((demo) => {
             const state = rowState(demo);
+            const tone = BADGE_TONE[state.label] ?? 'neutral';
             const title = demo.title?.trim() || demo.slug;
             return (
-              <li key={demo.slug} className="flex items-start gap-4 py-3">
+              <li key={demo.slug} className={styles.row}>
                 {demo.coverUrl ? (
-                  <img
-                    src={demo.coverUrl}
-                    alt=""
-                    className="h-14 w-20 flex-none rounded object-cover"
-                  />
+                  <img src={demo.coverUrl} alt="" className={styles.thumbTall} loading="lazy" />
                 ) : (
-                  <div aria-hidden className="h-14 w-20 flex-none rounded bg-gray-100" />
+                  <div aria-hidden className={styles.thumbTallEmpty} />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {state.href ? (
                       <Link
                         to={state.href}
-                        className="truncate font-medium text-gray-800 hover:underline"
+                        className={`${styles.rowTitle} min-w-0 truncate hover:underline`}
                       >
                         {title}
                       </Link>
                     ) : (
-                      <span className="truncate font-medium text-gray-500">{title}</span>
+                      <span className="text-sm font-medium text-[var(--ink-3)]">{title}</span>
                     )}
-                    <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                    <span data-tone={tone} className={BADGE_CLASS[tone]}>
                       {state.label}
                     </span>
                   </div>
-                  {state.note ? <p className="mt-1 text-xs text-gray-500">{state.note}</p> : null}
+                  {state.note ? <p className={`${styles.rowNote} mt-1`}>{state.note}</p> : null}
                   {state.detailHref ? (
-                    <p className="mt-1 text-xs">
-                      <Link to={state.detailHref} className="text-blue-600 hover:underline">
+                    <p className="mt-1">
+                      <Link to={state.detailHref} className={styles.textLink}>
                         查看详情
                       </Link>
                     </p>
                   ) : null}
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className={`${styles.mono} ${styles.muted} mt-1`}>
                     {demo.slug} · 更新于 {formatDate(demo.updatedAt)}
                   </p>
                 </div>
