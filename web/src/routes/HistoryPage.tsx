@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, Checkbox, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
+import { Button, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
 import { Page } from '@/components/layout/page';
-import { deleteMyHistory, getMyHistory, updateMyHistorySettings } from '@/api';
+import { deleteMyHistory, getMyHistory } from '@/api';
 import { useAuth } from '@/features/auth/AuthContext';
 import {
   clearHistory,
+  HISTORY_LIMIT_OPTIONS,
   readHistory,
   readLimit,
   removeEntry,
@@ -20,7 +21,7 @@ import {
  * # 两份来源
  *
  * - 本机：localStorage 里的快照，未登录也有（HIST-001）。
- * - 账号：GET /me/history，只有登录且开关打开时才有；关闭只停新增（HIST-008）。
+ * - 账号：登录后从 GET /me/history 读取；关闭开关只停止新增（HIST-008）。
  *
  * 合并规则：按 slug 去重、取**较近的一次**（HIST-004/005），每行标出来源
  * （HIST-002）。两边都有时，时间近的那条决定标题与时刻，标题/封面为空时用另一边的快照补。
@@ -32,14 +33,6 @@ import {
  */
 
 const PAGE_SIZE = 20;
-
-const LIMIT_OPTIONS = [
-  { value: '20', label: '20 条' },
-  { value: '50', label: '50 条' },
-  { value: '100', label: '100 条' },
-  { value: '200', label: '200 条' },
-  { value: '500', label: '500 条' },
-];
 
 type Source = 'local' | 'account';
 
@@ -148,19 +141,6 @@ export function HistoryPage() {
     enabled: me !== null,
   });
 
-  const toggle = useMutation({
-    mutationFn: async (enabled: boolean) => {
-      const response = await updateMyHistorySettings({ enabled });
-      if (response.status !== 200) throw new Error('开关写入失败（' + response.status + '）');
-      return response.data;
-    },
-    onSuccess: () => {
-      setActionError(null);
-      void queryClient.invalidateQueries({ queryKey: ['me', 'history'] });
-    },
-    onError: (error) => setActionError(error instanceof Error ? error.message : '开关写入失败'),
-  });
-
   const clearAccount = useMutation({
     mutationFn: async () => {
       const response = await deleteMyHistory();
@@ -188,9 +168,6 @@ export function HistoryPage() {
   const currentPage = Math.min(page, pageCount);
   const visible = merged.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  // 读失败时不能用 true 冒充服务端设置：勾选被改会把真实的 false 写回 true。
-  const accountEnabled = account.data?.enabled ?? false;
-
   const onLimitChange = (value: string) => {
     writeLimit(Number(value));
     setLimit(readLimit());
@@ -213,16 +190,20 @@ export function HistoryPage() {
       description="本机记录只保存在这个浏览器；登录后还会合并账号记录。同一作品只留较近的一次。"
       actions={
         <div className="flex items-center gap-2 text-sm">
-          <label htmlFor="history-limit" className="text-gray-600">
-            本机上限
-          </label>
-          <Select
-            id="history-limit"
-            ariaLabel="本机历史上限"
-            value={String(limit)}
-            options={LIMIT_OPTIONS}
-            onChange={onLimitChange}
-          />
+          {!authLoading && me === null ? (
+            <>
+              <label htmlFor="history-limit" className="text-gray-600">
+                本机上限
+              </label>
+              <Select
+                id="history-limit"
+                ariaLabel="本机历史上限"
+                value={String(limit)}
+                options={HISTORY_LIMIT_OPTIONS}
+                onChange={onLimitChange}
+              />
+            </>
+          ) : null}
           <Button type="button" onClick={onClearLocal} disabled={localEntries.length === 0}>
             清空本机
           </Button>
@@ -241,13 +222,9 @@ export function HistoryPage() {
       {me !== null ? (
         <section className="mt-4 space-y-2 rounded-lg border border-gray-200 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Checkbox
-              label="记录账号历史"
-              checked={accountEnabled}
-              indeterminate={false}
-              disabled={!account.data || account.isPending || toggle.isPending}
-              onChange={(event) => toggle.mutate(event.target.checked)}
-            />
+            <Link className="underline" to="/me/settings/preferences">
+              浏览历史设置
+            </Link>
             <Button
               type="button"
               onClick={() => setConfirmingClear(true)}
@@ -256,13 +233,9 @@ export function HistoryPage() {
               清空账号历史
             </Button>
           </div>
-          <p className="text-xs text-gray-500">
-            {account.isError
-              ? '账号历史设置读取失败，先不要修改；重试后再看。'
-              : accountEnabled
-                ? '关闭只停止新增，已有记录会保留；清空需要单独确认。'
-                : '账号历史已关闭，不再新增记录；已有记录仍在，可以清空。'}
-          </p>
+          {account.data?.enabled === false ? (
+            <p className="text-xs text-gray-500">账号历史已关闭，已有记录仍可查看。</p>
+          ) : null}
 
           {account.isError ? (
             <p role="alert" className="text-sm text-red-600">

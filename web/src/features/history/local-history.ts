@@ -32,6 +32,9 @@ export const HISTORY_LIMIT_DEFAULT = 100;
 /** 界面允许的上限范围。上限是偏好，不是业务约束，所以不做成设置项。 */
 export const HISTORY_LIMIT_MIN = 1;
 export const HISTORY_LIMIT_MAX = 500;
+export const HISTORY_LIMIT_OPTIONS = [20, 50, HISTORY_LIMIT_DEFAULT, 200, HISTORY_LIMIT_MAX].map(
+  (limit) => ({ value: String(limit), label: `${limit} 条` }),
+);
 
 export const HISTORY_STORAGE_KEY = 'demo-history-v1';
 export const HISTORY_LIMIT_STORAGE_KEY = 'demo-history-limit-v1';

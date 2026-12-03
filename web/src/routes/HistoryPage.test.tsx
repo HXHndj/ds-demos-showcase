@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { deleteMyHistory, getMyHistory, updateMyHistorySettings } from '@/api';
+import { deleteMyHistory, getMyHistory } from '@/api';
 import { HistoryPage } from './HistoryPage';
 import {
   HISTORY_STORAGE_KEY,
@@ -24,7 +24,6 @@ vi.mock('@/api', async (importOriginal) => {
     ...actual,
     getMyHistory: vi.fn(),
     deleteMyHistory: vi.fn(),
-    updateMyHistorySettings: vi.fn(),
   };
 });
 
@@ -79,7 +78,6 @@ beforeEach(() => {
   auth.me = null;
   vi.mocked(getMyHistory).mockReset();
   vi.mocked(deleteMyHistory).mockReset();
-  vi.mocked(updateMyHistorySettings).mockReset();
 });
 
 describe('HistoryPage', () => {
@@ -160,23 +158,21 @@ describe('HistoryPage', () => {
     );
   });
 
-  test('关闭账号历史会写设置，且不清空已有记录', async () => {
+  test('关闭账号历史后仍展示已有记录，并提供偏好入口', async () => {
     auth.me = { sub: 'u1', username: 'alice', displayName: 'Alice' };
     vi.mocked(getMyHistory).mockResolvedValue(
-      accountHistory([accountItem('demo-a', '账号一号', '2026-11-04T00:00:00.000Z')]) as never,
+      accountHistory([accountItem('demo-a', '账号一号', '2026-11-04T00:00:00.000Z')], {
+        enabled: false,
+      }) as never,
     );
-    vi.mocked(updateMyHistorySettings).mockResolvedValue({
-      status: 200,
-      data: { enabled: false },
-    } as never);
-
     renderPage();
-    const box = await screen.findByRole('checkbox', { name: '记录账号历史' });
-    // 先等设置读回来再点：加载中的默认值不能拿来推断服务端状态。
-    await waitFor(() => expect(box).toBeChecked());
-    fireEvent.click(box);
-
-    await waitFor(() => expect(updateMyHistorySettings).toHaveBeenCalledWith({ enabled: false }));
+    expect(await screen.findByRole('link', { name: '账号一号' })).toBeInTheDocument();
+    expect(screen.getByText('账号历史已关闭，已有记录仍可查看。')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '浏览历史设置' })).toHaveAttribute(
+      'href',
+      '/me/settings/preferences',
+    );
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(deleteMyHistory).not.toHaveBeenCalled();
   });
 

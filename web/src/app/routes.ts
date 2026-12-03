@@ -333,6 +333,15 @@ export const pages: readonly PageEntry[] = [
     nav: { area: 'user', label: '设置', order: 50 },
   },
   {
+    id: 'me.settings.preferences',
+    path: '/me/settings/preferences',
+    title: '偏好设置',
+    group: 'me',
+    access: { kind: 'auth' },
+    width: 'form',
+    availability: 'ready',
+  },
+  {
     id: 'login',
     path: '/login',
     title: '登录',
