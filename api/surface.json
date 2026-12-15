@@ -3209,6 +3209,10 @@
       }
     },
     "VerifyEmailRequest": {
+      "autoLogin": {
+        "type": "bool",
+        "optional": true
+      },
       "code": {
         "type": "string",
         "optional": false
