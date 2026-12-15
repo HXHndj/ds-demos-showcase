@@ -58,7 +58,7 @@ export function RegisterPage() {
   return (
     <Page title="注册">
       <p className={'mt-2 ' + shared.fieldHint}>
-        注册后需要先验证邮箱，验证完才能登录。投稿内容需要经过审核才会公开。
+        注册后需要先验证邮箱，验证完成会自动登录。投稿内容需要经过审核才会公开。
       </p>
 
       <div className={'mt-6 ' + shared.authCard}>

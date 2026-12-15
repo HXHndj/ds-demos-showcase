@@ -75,7 +75,7 @@ async function logout(screen: Screen): Promise<void> {
 /**
  * 现建一件「已发布、作者自己登录着」的作品，返回 slug 与标题。
  *
- * 走的是完整链路：注册 → 验证邮箱 → 登录 → 投稿 → 管理员通过 → 发布 → 换回作者。
+ * 走的是完整链路：注册 → 验证邮箱并自动登录 → 投稿 → 管理员通过 → 发布 → 换回作者。
  * 每一步都必须是真实路径——用提权后门省掉哪一步，就等于那一部分从没被测过
  * （PR #220 的教训：测试绕过真实路径，415 一直绿着）。
  */
@@ -105,11 +105,6 @@ async function publishFreshDemo(
   await expect(screen.getByRole('heading', { name: '验证邮箱' })).toBeVisible();
   await screen.getByLabel('验证码').fill(readVerificationCode(email));
   await screen.getByRole('button', { name: '完成验证' }).click();
-  await expect(screen.getByRole('heading', { name: '登录' })).toBeVisible();
-
-  await screen.getByLabel('邮箱或用户名').fill(email);
-  await screen.getByLabel('密码').fill(password);
-  await screen.getByRole('button', { name: '登录' }).last().click();
   await expect(screen.getByTestId('user-menu-trigger')).toBeVisible();
 
   await app.open('/submit');

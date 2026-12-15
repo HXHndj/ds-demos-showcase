@@ -12,6 +12,19 @@
 export function readReturnTo(raw: string | null | undefined): string {
   const value = raw ?? '';
   if (!value.startsWith('/') || value.startsWith('//')) return '/';
+  // 反斜杠会被浏览器 URL 解析归一成 '/'（`/\evil.example` 等价于 `//evil.example`）；
+  // 控制字符会被剥掉后拼出别的路径，两者都不可能是合法站内路径。
+  if (value.includes('\\')) return '/';
+  for (const ch of value) {
+    const code = ch.charCodeAt(0);
+    if (code <= 0x1f || code === 0x7f) return '/';
+  }
+  try {
+    if (new URL(value, 'https://internal.invalid').origin !== 'https://internal.invalid')
+      return '/';
+  } catch {
+    return '/';
+  }
   return value;
 }
 

@@ -101,9 +101,10 @@ test('投稿 → 待审 → 通过 → 发布 → 公开可见 → 可下载', a
     'utf8',
   );
 
-  // ---- 1. 作者注册 → 验证邮箱 → 登录 ------------------------------------
+  // ---- 1. 作者注册 → 验证邮箱并自动登录 ----------------------------------
   //
-  // 注册完**不是**登录态：账号落在 `pending`，要证明邮箱是自己的才能进站。
+  // 注册完**不是**登录态：账号落在 `pending`，要证明邮箱是自己的才能进站；
+  // 首次验证成功会在激活账号的同时建立会话，不再经过登录页。
   await app.open('/register');
   await screen.getByLabel('邮箱').fill(email);
   await screen.getByLabel('用户名').fill(username);
@@ -127,12 +128,7 @@ test('投稿 → 待审 → 通过 → 发布 → 公开可见 → 可下载', a
   await screen.getByLabel('验证码').fill(readVerificationCode(email));
   await screen.getByRole('button', { name: '完成验证' }).click();
 
-  // 验证成功跳登录页（不自动登录）。
-  await expect(screen.getByRole('heading', { name: '登录' })).toBeVisible();
-  await screen.getByLabel('邮箱或用户名').fill(email);
-  await screen.getByLabel('密码').fill(authorPassword);
-  await screen.getByRole('button', { name: '登录' }).last().click();
-  // 登录成功的判据是页头出现用户菜单；停在哪一页都不能说明成功。
+  // 验证成功自动登录并回到首页：判据是页头出现用户菜单，不再经过登录页。
   await expect(screen.getByTestId('user-menu-trigger')).toBeVisible();
 
   // ---- 2. 投稿（真上传一个文件）------------------------------------------

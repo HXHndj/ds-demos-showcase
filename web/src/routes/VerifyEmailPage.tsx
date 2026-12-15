@@ -3,12 +3,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Button, Input } from '@/components/ui';
 import { Page } from '@/components/layout/page';
 import { postAuthVerifyEmail, postAuthVerifyEmailResend, type Error as ApiError } from '@/api';
-import { returnToParam } from '@/lib/return-to';
+import { useAuth } from '@/features/auth/AuthContext';
+import { readReturnTo, returnToParam } from '@/lib/return-to';
 import shared from './detail-pages.module.css';
 
 export function VerifyEmailPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { setMe } = useAuth();
   const rawReturnTo = searchParams.get('return_to');
 
   const [email, setEmail] = useState(searchParams.get('email') ?? '');
@@ -26,8 +28,15 @@ export function VerifyEmailPage() {
     setError(null);
     setNotice(null);
     try {
-      const response = await postAuthVerifyEmail({ email, code });
+      // 首次注册连续流程：请求在本次验证真正激活账号时顺便建立会话。
+      const response = await postAuthVerifyEmail({ email, code, autoLogin: true });
+      if (response.status === 200) {
+        setMe(response.data);
+        navigate(readReturnTo(rawReturnTo), { replace: true });
+        return;
+      }
       if (response.status === 204) {
+        // 已验证/重放/非 pending：验证本身完成但没有新会话，回登录页。
         navigate(`/login?verified=1${returnToParam(rawReturnTo, '&')}`, { replace: true });
         return;
       }
@@ -60,7 +69,7 @@ export function VerifyEmailPage() {
   return (
     <Page title="验证邮箱">
       <p className={'mt-2 ' + shared.fieldHint}>
-        我们给你的邮箱发了一个 6 位验证码。验证之后就能登录了。
+        我们给你的邮箱发了一个 6 位验证码。验证完成后会自动登录并返回刚才的页面。
       </p>
 
       <div className={'mt-6 ' + shared.authCard}>

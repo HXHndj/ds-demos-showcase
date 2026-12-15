@@ -11,9 +11,13 @@ test.each([
   ['', '/'],
   ['/submit', '/submit'],
   ['/demos?q=x', '/demos?q=x'],
+  ['/demos?q=%E4%B8%AD%E6%96%87#top', '/demos?q=%E4%B8%AD%E6%96%87#top'],
   ['https://evil.example/x', '/'],
   ['//evil.example/x', '/'],
   ['//', '/'],
+  ['/\\evil.example/x', '/'],
+  ['/\t/evil.example', '/'],
+  ['/\n/evil.example', '/'],
   ['submit', '/'],
 ])('readReturnTo(%s) → %s', (raw, expected) => {
   expect(readReturnTo(raw)).toBe(expected);
@@ -31,6 +35,7 @@ test('接在已有查询串后面时用 &', () => {
 test('没有落脚点时不拼参数', () => {
   expect(returnToParam(null)).toBe('');
   expect(returnToParam('https://evil.example')).toBe('');
+  expect(returnToParam('/\\evil.example/x')).toBe('');
 });
 
 test('常去的落脚点给人话名字，其余原样显示路径', () => {
